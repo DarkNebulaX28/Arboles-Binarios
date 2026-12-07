@@ -1,0 +1,16 @@
+# Historial de Cambios — Arboris
+
+Todos los cambios relevantes de este proyecto se documentan siguiendo el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
+
+## [Sin publicar]
+
+### Agregado
+- Documentación principal y guía paso a paso de instalación, compilación y ejecución en [README.md](README.md).
+- Diseño de arquitectura en capas (*Screaming Architecture* + Hexagonal + Vertical Slice) y ADRs en [ARCHITECTURE.md](ARCHITECTURE.md).
+- Especificación de requerimientos funcionales (`RF-01` a `RF-12`), no funcionales (`RNF-01` a `RNF-06`) y matriz de trazabilidad en [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
+- Especificación formal de algoritmos ABB/AVL, rotaciones (`LL`, `RR`, `LR`, `RL`), balanceo manual en `O(n)`, recorridos, BFS/DFS, layout 2D y tabla de complejidades en [docs/ALGORITHMS_AND_COMPLEXITY.md](docs/ALGORITHMS_AND_COMPLEXITY.md).
+- Diseño visual UI/UX, paletas Oscuro/Claro, semántica de estados, animaciones y catálogo de errores en español en [docs/UI_UX_DESIGN.md](docs/UI_UX_DESIGN.md).
+- Guía de configuración para Code::Blocks (Custom Makefile y compilación directa), VS Code, CLion, Visual Studio, Qt Creator y modo offline en [docs/IDE_SETUP_GUIDE.md](docs/IDE_SETUP_GUIDE.md).
+- Estándares de desarrollo C++17, seguridad de entradas y Definition of Done en [docs/DEVELOPMENT_STANDARDS.md](docs/DEVELOPMENT_STANDARDS.md).
+- Estrategia de pruebas unitarias (`TC-01` a `TC-24`) y pruebas manuales en [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md).
+- Guía de contribución y Conventional Commits en español en [CONTRIBUTING.md](CONTRIBUTING.md).

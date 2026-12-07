@@ -1,0 +1,29 @@
+# Carpetas de compilación CMake y Code::Blocks
+build/
+cmake-build-*/
+bin/
+obj/
+
+# Archivos temporales de Code::Blocks
+*.depend
+*.layout
+
+# Objetos, bibliotecas compiladas y ejecutables
+*.o
+*.obj
+*.exe
+*.out
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+*.pdb
+
+# Cachés y configuración local de IDEs
+.vs/
+.vscode/
+.idea/
+.cache/
+compile_commands.json
+CMakeUserPresets.json
