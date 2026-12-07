@@ -306,6 +306,7 @@ Arboris/
 | [docs/ALGORITHMS_AND_COMPLEXITY.md](docs/ALGORITHMS_AND_COMPLEXITY.md) | Pseudocódigo, rotaciones `LL`/`RR`/`LR`/`RL`, BFS/DFS y complejidades | Estudiantes / Revisores |
 | [docs/UI_UX_DESIGN.md](docs/UI_UX_DESIGN.md) | Layout, paletas Oscuro/Claro, estados de nodos, animaciones y errores | Diseño / Frontend GUI |
 | [docs/IDE_SETUP_GUIDE.md](docs/IDE_SETUP_GUIDE.md) | Configuración en Code::Blocks, VS Code, CLion, Visual Studio y modo offline | Todos los usuarios |
+| [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) | Planificación del sprint (Lunes 07/12 – Jueves 10/12), roles y gates diarios | Equipo / Docente |
 | [docs/DEVELOPMENT_STANDARDS.md](docs/DEVELOPMENT_STANDARDS.md) | Estándares C++17, SOLID, RAII, sanitización y *Definition of Done* | Contribuidores |
 | [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) | Catálogo de pruebas unitarias `TC-01`–`TC-24` y checklist manual | QA / Desarrolladores |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Flujo de ramas, *Conventional Commits* en español y checklist de PR | Contribuidores |
@@ -315,10 +316,12 @@ Arboris/
 
 ## Hoja de ruta (Roadmap)
 
-- [x] **Fase 1 — Especificación y arquitectura**: suite completa de documentación técnica, diseño UI/UX, guías multi-IDE y estrategia de pruebas.
-- [ ] **Fase 2 — Núcleo puro (`arboris_core` + `arboris_layout`)**: implementación manual en C++17 de `DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`, ABB, AVL, recorridos, BFS/DFS, layout 2D y batería `TC-01`–`TC-27`.
-- [ ] **Fase 3 — Interfaz gráfica (`Visualization`)**: paneles Dear ImGui, temas Oscuro/Claro, lienzo interactivo con interpolación y reproductor paso a paso.
-- [ ] **Fase 4 — Empaquetado y verificación multi-IDE**: `CMakeLists.txt`, `Arboris.cbp`, presets académicos y validación en Windows, Linux y macOS.
+- [x] **Fase 1 — Especificación y arquitectura (Lunes 07/12)**: suite completa de documentación técnica, diseño UI/UX, guías multi-IDE y estrategia de pruebas.
+- [ ] **Fase 2 — Núcleo puro (`arboris_core` + `arboris_layout`) (Lunes 07/12 – Martes 08/12)**: implementación manual en C++17 de `DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`, ABB, AVL, recorridos, BFS/DFS, layout 2D y batería `TC-01`–`TC-27`.
+- [ ] **Fase 3 — Interfaz gráfica (`Visualization`) (Miércoles 09/12)**: paneles Dear ImGui, temas Oscuro/Claro, lienzo interactivo con interpolación y reproductor paso a paso.
+- [ ] **Fase 4 — Empaquetado y verificación multi-IDE (Jueves 10/12)**: `CMakeLists.txt`, `Arboris.cbp`, presets académicos y validación en Code::Blocks e IDEs modernos.
+
+Consulta el desglose diario y la asignación de módulos en [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
 
 ---
 
@@ -327,11 +330,11 @@ Arboris/
 | Campo | Detalle |
 | :--- | :--- |
 | **Proyecto** | Arboris — Visualizador Interactivo de Árboles Binarios (ABB / AVL) |
-| **Asignatura** | *Estructuras de Datos / Algoritmos (completar)* |
-| **Universidad / Facultad** | *Completar según institución* |
-| **Docente** | *Completar nombre del docente* |
-| **Integrantes** | *Completar nombres y códigos* |
-| **Periodo académico** | *Completar periodo* |
+| **Asignatura** | Estructuras de Datos |
+| **Universidad / Facultad** | Universidad de las Fuerzas Armadas ESPE |
+| **Docente** | Ingeniera Mayra Alvarez |
+| **Integrantes** | Anthony Aimacaña, Ronald Tipan y Lenin Tipantiza |
+| **Periodo académico** | Diciembre 2026 |
 
 ---
 

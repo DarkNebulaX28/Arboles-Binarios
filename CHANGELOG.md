@@ -9,7 +9,8 @@ Todos los cambios relevantes de este proyecto se documentan siguiendo el formato
 - Rediseño integral de [README.md](README.md) con estructura profesional de repositorio insignia, badges técnicos, secciones desplegables por sistema operativo y logotipo vectorial en [docs/assets/arboris-logo.svg](docs/assets/arboris-logo.svg).
 
 ### Agregado
-- Documentación principal y guía paso a paso de instalación, compilación y ejecución en [README.md](README.md).
+- Planificación operativa del sprint de desarrollo (Lunes 07/12 – Jueves 10/12/2026) con asignación de módulos, criterios diarios y matriz de riesgos en [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
+- Documentación principal y guía paso a paso de instalación, compilación y ejecución en [README.md](README.md), incluyendo ficha académica oficial de la Universidad de las Fuerzas Armadas ESPE.
 - Diseño de arquitectura en capas (*Screaming Architecture* + Hexagonal + Vertical Slice) y ADRs en [ARCHITECTURE.md](ARCHITECTURE.md).
 - Especificación de requerimientos funcionales (`RF-01` a `RF-12`), no funcionales (`RNF-01` a `RNF-06`) y matriz de trazabilidad en [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 - Especificación formal de algoritmos ABB/AVL, rotaciones (`LL`, `RR`, `LR`, `RL`), balanceo manual en `O(n)`, recorridos, BFS/DFS, layout 2D y tabla de complejidades en [docs/ALGORITHMS_AND_COMPLEXITY.md](docs/ALGORITHMS_AND_COMPLEXITY.md).
