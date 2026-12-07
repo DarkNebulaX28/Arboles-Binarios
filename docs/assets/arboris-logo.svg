@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="96" height="96" role="img" aria-label="Arboris Logo">
+  <rect x="6" y="6" width="108" height="108" rx="24" fill="#0F172A" stroke="#334155" stroke-width="2" />
+  <g stroke="#64748B" stroke-width="3" stroke-linecap="round">
+    <line x1="60" y1="32" x2="36" y2="58" />
+    <line x1="60" y1="32" x2="84" y2="58" />
+    <line x1="36" y1="58" x2="22" y2="88" />
+    <line x1="36" y1="58" x2="50" y2="88" />
+    <line x1="84" y1="58" x2="70" y2="88" />
+    <line x1="84" y1="58" x2="98" y2="88" />
+  </g>
+  <circle cx="60" cy="32" r="10" fill="#3B82F6" stroke="#93C5FD" stroke-width="2" />
+  <circle cx="36" cy="58" r="8.5" fill="#6366F1" stroke="#A5B4FC" stroke-width="2" />
+  <circle cx="84" cy="58" r="8.5" fill="#10B981" stroke="#6EE7B7" stroke-width="2" />
+  <circle cx="22" cy="88" r="6.5" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.5" />
+  <circle cx="50" cy="88" r="6.5" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.5" />
+  <circle cx="70" cy="88" r="6.5" fill="#34D399" stroke="#A7F3D0" stroke-width="1.5" />
+  <circle cx="98" cy="88" r="6.5" fill="#34D399" stroke="#A7F3D0" stroke-width="1.5" />
+</svg>

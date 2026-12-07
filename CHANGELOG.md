@@ -4,6 +4,9 @@ Todos los cambios relevantes de este proyecto se documentan siguiendo el formato
 
 ## [Sin publicar]
 
+### Cambiado
+- Rediseño integral de [README.md](README.md) con estructura profesional de repositorio insignia, badges técnicos, secciones desplegables por sistema operativo y logotipo vectorial en [docs/assets/arboris-logo.svg](docs/assets/arboris-logo.svg).
+
 ### Agregado
 - Documentación principal y guía paso a paso de instalación, compilación y ejecución en [README.md](README.md).
 - Diseño de arquitectura en capas (*Screaming Architecture* + Hexagonal + Vertical Slice) y ADRs en [ARCHITECTURE.md](ARCHITECTURE.md).

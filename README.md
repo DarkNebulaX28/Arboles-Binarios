@@ -1,77 +1,139 @@
-# Arboris — Visualizador Interactivo de Árboles Binarios (ABB / AVL)
+<div align="center">
 
-**Arboris** es una aplicación de escritorio escrita en **C++17** con interfaz gráfica moderna (**Dear ImGui + GLFW + OpenGL3**) para construir, explorar, balancear y animar árboles binarios de búsqueda (**ABB**) y árboles autobalanceados (**AVL**). Está diseñada para abrirse y compilarse tanto en **Code::Blocks** como en cualquier IDE moderno mediante **CMake**.
+<img src="docs/assets/arboris-logo.svg" alt="Arboris Logo" width="96" height="96" />
 
----
+# Arboris
 
-## Ficha académica
+**Visualizador interactivo de árboles binarios de búsqueda (ABB) y autobalanceados (AVL) en C++17 con renderizado vectorial OpenGL3**
 
-| Campo | Valor |
-| :--- | :--- |
-| **Proyecto** | Arboris — Visualizador Interactivo de Árboles Binarios |
-| **Asignatura** | *Estructuras de Datos / Algoritmos (completar)* |
-| **Universidad / Facultad** | *Completar según institución* |
-| **Docente** | *Completar nombre del docente* |
-| **Integrantes** | *Completar nombres y códigos* |
-| **Periodo académico** | *Completar periodo* |
+<p>
+  <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=flat-square&logo=cplusplus&logoColor=white" alt="C++17" />
+  <img src="https://img.shields.io/badge/CMake-3.20%2B-064F8C?style=flat-square&logo=cmake&logoColor=white" alt="CMake 3.20+" />
+  <img src="https://img.shields.io/badge/Dear%20ImGui-v1.92.5-2563EB?style=flat-square" alt="Dear ImGui v1.92.5" />
+  <img src="https://img.shields.io/badge/GLFW-3.4-1E293B?style=flat-square" alt="GLFW 3.4" />
+  <img src="https://img.shields.io/badge/OpenGL-3.2%2B-5586A4?style=flat-square&logo=opengl&logoColor=white" alt="OpenGL 3.2+" />
+  <img src="https://img.shields.io/badge/Code%3A%3ABlocks-Ready-10B981?style=flat-square" alt="Code::Blocks Ready" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-475569?style=flat-square" alt="Plataformas" />
+  <img src="https://img.shields.io/badge/Tests-GoogleTest%20v1.18.0-F59E0B?style=flat-square" alt="GoogleTest" />
+</p>
 
----
+<p>
+  <a href="#características">Características</a> &middot;
+  <a href="#arquitectura">Arquitectura</a> &middot;
+  <a href="#inicio-rápido">Inicio Rápido</a> &middot;
+  <a href="#compatibilidad-con-codeblocks-e-ides">Code::Blocks e IDEs</a> &middot;
+  <a href="#centro-de-documentación">Documentación</a> &middot;
+  <a href="#pruebas-automatizadas">Pruebas</a>
+</p>
 
-## Funcionalidades principales
-
-- **Inserción interactiva y por lotes**: ingresa un entero individual o una secuencia separada por comas/espacios (por ejemplo `50, 25, 75, 10, 30`). No se permiten claves duplicadas; si el valor ya existe, la interfaz muestra un aviso en español y resalta el nodo existente.
-- **Eliminación completa (3 casos clásicos)**: soporta borrado de nodos hoja, nodos con un hijo y nodos con dos hijos mediante reemplazo por el sucesor in-orden, animando cada paso.
-- **Modo dual de balanceo (ABB / AVL)**:
-  - **Modo ABB estándar**: inserta y elimina sin rotaciones automáticas, mostrando el Factor de Equilibrio (`FE`) de cada nodo y marcando los desequilibrios (`|FE| > 1`). Incluye el botón **Balancear árbol** para reconstruir el ABB en forma equilibrada en `O(n)`.
-  - **Modo AVL automático**: detecta desequilibrios tras cada inserción o eliminación y ejecuta rotaciones simples (**LL**, **RR**) y dobles (**LR**, **RL**) con animación paso a paso.
-- **Recorridos sistemáticos**: visualización animada de **Pre-orden** (`Raíz -> Izq -> Der`), **In-orden** (`Izq -> Raíz -> Der`) y **Post-orden** (`Izq -> Der -> Raíz`), mostrando la secuencia resultante en vivo.
-- **Búsquedas graficadas**:
-  - **Búsqueda por Anchura (BFS)**: recorrido por niveles mostrando el estado de la cola FIFO.
-  - **Búsqueda por Profundidad (DFS)**: recorrido en profundidad mostrando el estado de la pila LIFO.
-  - **Búsqueda Binaria (BST)**: descenso dirigido comparando contra cada clave hasta encontrar el valor o concluir que no existe.
-- **Lienzo 2D interactivo**: paneo con arrastre, zoom centrado en el cursor, autoajuste al viewport, tema **Oscuro / Claro** e inspección de altura y `FE` por nodo.
-- **Control de animación y utilidades**: reproducción continua, pausa, paso anterior/siguiente, control de velocidad (`0.25x` a `4.0x`), generador aleatorio sin duplicados y presets académicos listos para probar rotaciones.
+</div>
 
 ---
 
-## Stack tecnológico y librerías externas
+## Descripción general
 
-| Componente | Versión | Rol en Arboris | Justificación de uso |
+**Arboris** es una aplicación de escritorio multiplataforma diseñada para construir, inspeccionar, balancear y animar árboles binarios en tiempo real. Su núcleo algorítmico (`arboris_core`) y motor de posicionamiento (`arboris_layout`) están completamente desacoplados de la capa gráfica (**Dear ImGui + GLFW + OpenGL3**), lo que garantiza ejecución determinista, pruebas unitarias sin entorno gráfico y portabilidad directa entre **Code::Blocks** y cualquier IDE moderno basado en **CMake**.
+
+---
+
+## Características
+
+| Área | Capacidad | Comportamiento y garantía técnica |
+| :--- | :--- | :--- |
+| **Inserción y validación** | Individual y por lotes | Acepta enteros individuales o secuencias (`50, 25, 75, 10`) en el rango `-999999` a `999999`. Rechaza claves duplicadas con aviso en español y resalta el nodo existente. |
+| **Eliminación completa** | 3 casos clásicos | Soporta nodos hoja, nodos con un hijo y nodos con dos hijos mediante reemplazo por el **sucesor in-orden**, emitiendo pasos de animación verificables. |
+| **Balanceo dual ABB / AVL** | Manual + Automático | **Modo ABB**: muestra el Factor de Equilibrio (`FE = altura(izq) - altura(der)`), marca desequilibrios (`\|FE\| > 1`) e incluye balanceo manual en `O(n)`. **Modo AVL**: ejecuta rotaciones `LL`, `RR`, `LR` y `RL` automáticamente. |
+| **Recorridos sistemáticos** | Pre, In y Post-orden | Ilumina cada nodo siguiendo `Raíz -> Izq -> Der`, `Izq -> Raíz -> Der` y `Izq -> Der -> Raíz`, mostrando la secuencia resultante en vivo. |
+| **Búsquedas en grafo y ABB** | BFS, DFS y Binaria | **BFS** exhibe el estado de la cola FIFO por nivel; **DFS** muestra la pila LIFO; **Búsqueda Binaria** descarta subárboles y reporta comparaciones realizadas. |
+| **Lienzo 2D y animación** | Interactivo a 60+ FPS | Pan con arrastre, zoom centrado en el cursor, autoajuste al viewport, tema **Oscuro / Claro**, interpolación `easeOutCubic` y reproductor paso a paso (`0.25x` a `4.0x`). |
+| **Persistencia y utilidades** | Presets y archivos locales | Incluye árboles de prueba predefinidos (casos de rotación, árboles degenerados), generador aleatorio sin duplicados y guardado/carga local. |
+
+---
+
+## Arquitectura
+
+El proyecto adopta **Screaming Architecture** combinada con **Arquitectura Hexagonal** y **Vertical Slice**: los directorios en `src/` expresan capacidades del dominio (`TreeCore`, `TreeLayout`, `InputValidation`, `Persistence`, `Visualization`, `App`) y la regla de dependencia prohíbe que `TreeCore` o `TreeLayout` importen encabezados de Dear ImGui, GLFW u OpenGL.
+
+```mermaid
+flowchart LR
+    U["Usuario (UI / CLI)"] --> IV["InputValidation"]
+    IV --> TC["TreeCore (ABB, AVL, Recorridos, BFS/DFS)"]
+    TC --> TL["TreeLayout (Coordenadas 2D O(n))"]
+    TC --> V["Visualization (Dear ImGui + OpenGL3)"]
+    TL --> V
+```
+
+Consulta los contratos de dominio en C++17, la matriz de targets CMake y los Registros de Decisiones de Arquitectura (ADRs) en [ARCHITECTURE.md](ARCHITECTURE.md).
+
+---
+
+## Stack tecnológico y dependencias
+
+| Componente | Versión | Rol | Justificación |
 | :--- | :--- | :--- | :--- |
-| **C++** | C++17 | Lenguaje principal | Estructuras de memoria seguras (`std::unique_ptr`), `std::optional`, `std::string_view` y compilación rápida. |
-| **CMake** | `>= 3.20` | Sistema de construcción | Estándar multiplataforma compatible con Code::Blocks, VS Code, CLion, Visual Studio y Qt Creator. |
-| **GLFW** | `3.4` | Ventana, contexto OpenGL e inputs | Librería C ligera y multiplataforma (Windows/Linux/macOS); evita acoplar la lógica a la API Win32 o X11. |
-| **Dear ImGui** | `v1.92.5` | UI moderna y dibujo 2D (`ImDrawList`) | Renderizado inmediato de paneles, tema oscuro/claro y primitivas vectoriales 2D sin requerir frameworks pesados ni cargadores externos como GLAD/GLEW (usa `imgui_impl_opengl3_loader.h`). |
-| **GoogleTest** | `v1.18.0` | Pruebas unitarias (opcional) | Solo se compila en el target `arboris_tests` cuando `-DARBORIS_BUILD_TESTS=ON`; no añade peso al binario final. |
+| **C++** | C++17 | Lenguaje base | RAII estricto (`std::unique_ptr`), `std::optional`, `std::string_view` y amplia compatibilidad de compiladores. |
+| **CMake** | `>= 3.20` | Build system | Orquestación multiplataforma unificada para terminal, Code::Blocks e IDEs modernos. |
+| **GLFW** | `3.4` | Ventana, OpenGL e inputs | Abstracción ligera en C para Windows, Linux y macOS sin acoplarse a Win32 ni X11. |
+| **Dear ImGui** | `v1.92.5` | UI moderna y dibujo 2D | Paneles responsivos, temas Oscuro/Claro y primitivas `ImDrawList` con cargador OpenGL integrado (`imgui_impl_opengl3_loader.h`), sin requerir GLAD ni GLEW. |
+| **GoogleTest** | `v1.18.0` | Pruebas unitarias | Enlazado únicamente en el target `arboris_tests` (`-DARBORIS_BUILD_TESTS=ON`), sin impacto en el binario final. |
 
-> **Modo automático vs. modo manual**: Por defecto, `CMakeLists.txt` descarga **GLFW**, **Dear ImGui** y **GoogleTest** automáticamente con `FetchContent` la primera vez que configuras el proyecto. Si trabajarás sin conexión a internet o prefieres usar librerías del sistema, consulta la sección de instalación offline en [docs/IDE_SETUP_GUIDE.md](docs/IDE_SETUP_GUIDE.md).
+> [!TIP]
+> **Resolución automática de dependencias:** `CMakeLists.txt` descarga **GLFW**, **Dear ImGui** y **GoogleTest** automáticamente con `FetchContent` en la primera configuración. Si compilas sin conexión a internet o prefieres usar librerías del sistema, consulta la configuración `-DARBORIS_OFFLINE=ON` en [docs/IDE_SETUP_GUIDE.md](docs/IDE_SETUP_GUIDE.md).
 
 ---
 
-## Instalación de requisitos y compilación paso a paso
+## Inicio rápido
 
-### 1. Requisitos previos por sistema operativo
+Si ya cuentas con un compilador C++17 (`g++`, `clang++` o MSVC), **CMake >= 3.20** y **Git**:
 
-#### Windows (MSYS2 UCRT64 — Recomendado para Code::Blocks y terminal)
+```bash
+git clone https://github.com/DarkNebulaX28/Arboles-Binarios.git
+cd Arboles-Binarios
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+```
 
-1. Descarga e instala **MSYS2** desde su sitio oficial (`msys2.org`) en la ruta por defecto (`C:\msys64`).
-2. Abre la terminal **MSYS2 UCRT64** desde el menú Inicio y actualiza la base de paquetes:
+Ejecuta el binario resultante:
+
+```bash
+# Windows
+.\build\arboris.exe
+
+# Linux / macOS
+./build/arboris
+```
+
+### Instalación de requisitos por sistema operativo
+
+<details>
+<summary><strong>Windows — MSYS2 UCRT64 (Recomendado para Code::Blocks y terminal)</strong></summary>
+
+1. Descarga e instala **MSYS2** desde [msys2.org](https://www.msys2.org/) en la ruta predeterminada (`C:\msys64`).
+2. Abre la terminal **MSYS2 UCRT64** y actualiza la base de paquetes:
    ```bash
    pacman -Syu
    ```
-3. Instala el compilador GCC, CMake, Ninja/Make, Git y (opcionalmente) GLFW para compilación offline:
+3. Instala GCC, CMake, Ninja, Make, Git y GLFW (útil también para compilación offline):
    ```bash
    pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-glfw git
    ```
-4. Agrega `C:\msys64\ucrt64\bin` a la variable de entorno `PATH` de Windows para que `g++`, `cmake` y `mingw32-make` estén disponibles desde PowerShell, CMD y Code::Blocks.
-5. Verifica la instalación en una nueva terminal PowerShell:
+4. Agrega `C:\msys64\ucrt64\bin` a la variable de entorno `PATH` de Windows.
+5. Verifica en una nueva ventana de PowerShell:
    ```powershell
    g++ --version
    cmake --version
    mingw32-make --version
    ```
+6. Para configurar con MinGW desde PowerShell:
+   ```powershell
+   cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+   cmake --build build --parallel
+   ```
 
-#### Linux (Ubuntu / Debian, Fedora, Arch)
+</details>
+
+<details>
+<summary><strong>Linux — Ubuntu / Debian, Fedora y Arch Linux</strong></summary>
 
 - **Ubuntu / Debian**:
   ```bash
@@ -87,79 +149,96 @@
   sudo pacman -S --needed base-devel cmake ninja git mesa libx11 libxrandr libxinerama libxcursor libxi glfw
   ```
 
-#### macOS
+</details>
 
-1. Instala las herramientas de línea de comandos de Xcode:
+<details>
+<summary><strong>macOS — Xcode Command Line Tools y Homebrew</strong></summary>
+
+1. Instala las herramientas de compilación de Apple:
    ```bash
    xcode-select --install
    ```
-2. Instala CMake y GLFW con Homebrew:
+2. Instala CMake, Ninja y GLFW mediante Homebrew:
    ```bash
    brew install cmake ninja glfw
    ```
 
----
+</details>
 
-### 2. Clonar, compilar y ejecutar desde terminal
+<details>
+<summary><strong>Compilación offline (sin acceso a internet durante el build)</strong></summary>
 
-1. Clona el repositorio y entra en la carpeta raíz:
+1. Instala **GLFW** desde el gestor de paquetes de tu sistema (`pacman`, `apt`, `dnf` o `brew`).
+2. Coloca las fuentes de **Dear ImGui `v1.92.5`** en `third_party/imgui/` y (opcionalmente) **GoogleTest** en `third_party/googletest/`.
+3. Configura CMake indicando modo offline:
    ```bash
-   git clone https://github.com/DarkNebulaX28/Arboles-Binarios.git
-   cd Arboles-Binarios
-   ```
-2. Configura el proyecto con CMake (descargará Dear ImGui y GLFW si no están instalados localmente):
-   ```bash
-   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-   ```
-   > En Windows con MinGW fuera de MSYS2 Bash, especifica el generador si es necesario:
-   > `cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release`
-3. Compila el ejecutable:
-   ```bash
+   cmake -S . -B build -DARBORIS_OFFLINE=ON -DCMAKE_BUILD_TYPE=Release
    cmake --build build --parallel
    ```
-4. Ejecuta la aplicación:
-   - **Windows**: `.\build\arboris.exe`
-   - **Linux / macOS**: `./build/arboris`
+
+</details>
 
 ---
 
-## Cómo abrir y ejecutar en Code::Blocks
+## Compatibilidad con Code::Blocks e IDEs
 
-CMake 3.27+ marcó como obsoleto el generador extra `CodeBlocks - MinGW Makefiles`, por lo que **Arboris** soporta dos formas limpias de trabajar en Code::Blocks:
+| IDE | Archivo de apertura | Integración | Ejecución |
+| :--- | :--- | :--- | :--- |
+| **Code::Blocks** | `Arboris.cbp` | *Custom Makefile* con CMake o compilación nativa MSYS2 | `F9` |
+| **Visual Studio Code** | Carpeta raíz | Extensión oficial **CMake Tools** | `F5` |
+| **JetBrains CLion** | `CMakeLists.txt` | Soporte CMake nativo (`arboris` / `arboris_tests`) | `Shift+F10` |
+| **Visual Studio 2022/2026** | Carpeta raíz | *Open a Local Folder* con caché CMake nativa | `F5` |
+| **Qt Creator** | `CMakeLists.txt` | Proyecto CMake estándar (no requiere librerías Qt) | `Ctrl+R` |
 
-### Método A: Proyecto `Custom Makefile` respaldado por CMake (Recomendado)
+> [!IMPORTANT]
+> CMake `3.27+` declaró obsoleto el generador extra `CodeBlocks - MinGW Makefiles`. Para garantizar compatibilidad con versiones modernas de CMake y Code::Blocks, Arboris utiliza el flujo **Custom Makefile** (Método A) o compilación directa con MSYS2 (Método B).
 
-1. Genera los Makefiles desde la raíz del repositorio:
+<details>
+<summary><strong>Code::Blocks — Método A: CMake + Custom Makefile (Recomendado)</strong></summary>
+
+1. Genera los Makefiles desde la raíz del proyecto:
    ```powershell
    cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug
    ```
-2. Abre **Code::Blocks** y abre el archivo `Arboris.cbp` (o crea uno nuevo con **File > New > Project > Custom Makefile** apuntando a la raíz del proyecto).
-3. En **Project > Properties**:
-   - Marca la casilla **This is a custom Makefile**.
-   - En **Project > Build options > Make commands**, configura:
-     - **Build project/target**: `cmake --build build`
-     - **Clean project/target**: `cmake --build build --target clean`
-4. En **Project > Properties > Build targets**, verifica que **Output filename** apunte a `build\arboris.exe` (Windows) o `build/arboris` (Linux).
-5. Presiona **`F9`** (*Build and run*) para compilar y abrir la ventana gráfica.
+2. Abre `Arboris.cbp` en **Code::Blocks** (o crea un proyecto *Custom Makefile* apuntando a la raíz).
+3. En **Project > Properties**, activa **This is a custom Makefile**.
+4. En **Project > Build options > Make commands**, define:
+   - **Build project/target**: `cmake --build build`
+   - **Clean project/target**: `cmake --build build --target clean`
+5. En **Project > Properties > Build targets**, verifica que **Output filename** sea `build\arboris.exe` (Windows) o `build/arboris` (Linux).
+6. Pulsa **`F9`** (*Build and run*) para compilar y abrir Arboris.
 
-### Método B: Compilación nativa en Code::Blocks sin CMake
+</details>
 
-Si prefieres compilar directamente con el sistema interno de Code::Blocks usando los paquetes instalados en MSYS2 (`mingw-w64-ucrt-x86_64-glfw`) y las fuentes de Dear ImGui en `third_party/imgui`, sigue los pasos detallados en [docs/IDE_SETUP_GUIDE.md](docs/IDE_SETUP_GUIDE.md).
+<details>
+<summary><strong>Code::Blocks — Método B: Compilación directa sin CMake</strong></summary>
 
----
+Consulta la guía completa de rutas de inclusión (`third_party/imgui`, `third_party/imgui/backends`, `C:\msys64\ucrt64\include`) y librerías de enlazador (`glfw3`, `opengl32`, `gdi32`, `user32`, `shell32` en Windows; `glfw`, `GL`, `dl`, `pthread` en Linux) en [docs/IDE_SETUP_GUIDE.md](docs/IDE_SETUP_GUIDE.md).
 
-## Apertura en otros IDEs modernos
-
-- **Visual Studio Code**: abre la carpeta raíz con la extensión oficial **CMake Tools** instalada; selecciona el kit GCC/Clang/MSVC y pulsa `F5`.
-- **CLion**: usa **File > Open** sobre el archivo `CMakeLists.txt` raíz; CLion detectará automáticamente los targets `arboris` y `arboris_tests`.
-- **Visual Studio (2022 / 2026)**: selecciona **Abrir una carpeta local** sobre la raíz; Visual Studio configurará CMake de forma nativa.
-- **Qt Creator**: abre `CMakeLists.txt` mediante **File > Open File or Project** (no requiere tener Qt instalado).
+</details>
 
 ---
 
-## Opciones de línea de comandos y códigos de salida
+## Complejidad algorítmica
 
-Puedes iniciar el binario con banderas de diagnóstico o configuración inicial:
+Sea $n$ el número de nodos y $h$ la altura del árbol ($h = O(n)$ en el peor caso de ABB; $h = O(\log n)$ siempre en AVL):
+
+| Operación | ABB (Promedio) | ABB (Peor caso) | AVL (Siempre) | Espacio auxiliar |
+| :--- | :---: | :---: | :---: | :---: |
+| **Inserción** | $O(\log n)$ | $O(n)$ | $O(\log n)$ | $O(h)$ |
+| **Eliminación** | $O(\log n)$ | $O(n)$ | $O(\log n)$ | $O(h)$ |
+| **Búsqueda Binaria (BST)** | $O(\log n)$ | $O(n)$ | $O(\log n)$ | $O(1)$ / $O(h)$ |
+| **Balanceo manual (In-orden)** | $O(n)$ | $O(n)$ | N/A | $O(n)$ |
+| **Recorridos (Pre / In / Post)** | $O(n)$ | $O(n)$ | $O(n)$ | $O(h)$ |
+| **Búsqueda por Anchura (BFS)** | $O(n)$ | $O(n)$ | $O(n)$ | $O(n)$ |
+| **Búsqueda por Profundidad (DFS)** | $O(n)$ | $O(n)$ | $O(n)$ | $O(h)$ |
+| **Cálculo de Layout 2D** | $O(n)$ | $O(n)$ | $O(n)$ | $O(n)$ |
+
+Para pseudocódigo detallado y diagramas de rotaciones `LL`, `RR`, `LR` y `RL`, consulta [docs/ALGORITHMS_AND_COMPLEXITY.md](docs/ALGORITHMS_AND_COMPLEXITY.md).
+
+---
+
+## Interfaz de línea de comandos (CLI)
 
 ```bash
 ./build/arboris --help
@@ -167,23 +246,23 @@ Puedes iniciar el binario con banderas de diagnóstico o configuración inicial:
 
 | Flag | Descripción |
 | :--- | :--- |
-| `-h`, `--help` | Muestra la ayuda de uso y todas las opciones disponibles. |
+| `-h`, `--help` | Muestra la ayuda de uso y las banderas disponibles. |
 | `-v`, `--version` | Muestra la versión de Arboris y el estándar C++ compilado. |
-| `--debug`, `--verbose` | Activa trazas detalladas en consola (rotaciones, pasos de algoritmo y eventos de ventana). |
-| `--theme <dark\|light>` | Inicia la interfaz en tema oscuro (predeterminado) o claro. |
+| `--debug`, `--verbose` | Imprime en `stderr` trazas de rotaciones, eventos del algoritmo y diagnóstico OpenGL/GLFW. |
+| `--theme <dark\|light>` | Inicia la interfaz gráfica en tema oscuro (predeterminado) o claro. |
 
 | Código de salida | Significado |
 | :---: | :--- |
 | `0` | Ejecución finalizada correctamente. |
-| `1` | Error general en tiempo de ejecución (por ejemplo, fallo al inicializar GLFW u OpenGL). |
+| `1` | Error crítico en tiempo de ejecución (fallo de inicialización GLFW/OpenGL). |
 | `2` | Argumentos de línea de comandos inválidos. |
-| `3` | Error al cargar un archivo de árbol o preset solicitado. |
+| `3` | Error al cargar o leer el archivo de árbol solicitado. |
 
 ---
 
-## Ejecución de pruebas unitarias
+## Pruebas automatizadas
 
-La lógica de dominio (`arboris_core`), el cálculo de coordenadas (`arboris_layout`) y la validación de entradas (`InputValidation`) se prueban sin abrir ventana gráfica:
+Las pruebas unitarias (`TC-01` a `TC-24`) validan `arboris_core`, `arboris_layout` e `InputValidation` sin abrir ventana gráfica:
 
 ```bash
 cmake -S . -B build -DARBORIS_BUILD_TESTS=ON
@@ -191,34 +270,67 @@ cmake --build build --target arboris_tests --parallel
 ctest --test-dir build --output-on-failure
 ```
 
+Consulta el catálogo completo de casos de prueba y el protocolo manual de interfaz en [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md).
+
 ---
 
-## Estructura del repositorio
+## Estructura del proyecto
 
 ```text
 Arboris/
-├── CMakeLists.txt              # Orquestación de targets y FetchContent
+├── CMakeLists.txt              # Targets CMake y configuración FetchContent / Offline
 ├── Arboris.cbp                 # Proyecto configurado para Code::Blocks
-├── README.md                   # Guía principal y puesta en marcha
-├── ARCHITECTURE.md             # Diseño de arquitectura, módulos y ADRs
-├── CONTRIBUTING.md             # Flujo Git y Conventional Commits en español
-├── CHANGELOG.md                # Historial de cambios del proyecto
-├── docs/                       # Suite completa de documentación técnica
-├── src/                        # Código fuente agrupado por dominio
-├── tests/                      # Pruebas unitarias automatizadas (GoogleTest)
-└── third_party/                # Respaldo opcional para compilación offline
+├── README.md                   # Guía principal del proyecto
+├── ARCHITECTURE.md             # Capas, contratos C++17 y decisiones (ADRs)
+├── CONTRIBUTING.md             # Flujo de ramas y Conventional Commits en español
+├── CHANGELOG.md                # Historial de versiones
+├── docs/                       # Especificación técnica, UI/UX, algoritmos e IDEs
+│   └── assets/                 # Recursos gráficos vectoriales de documentación
+├── src/                        # Código fuente organizado por dominio
+├── tests/                      # Suite de pruebas unitarias (GoogleTest)
+└── third_party/                # Respaldo opcional para compilación sin conexión
 ```
 
 ---
 
-## Índice de documentación
+## Centro de documentación
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — Arquitectura Screaming + Hexagonal + Vertical Slice, diagrama de capas, contratos y ADRs.
-- [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) — Requerimientos funcionales (`RF-01` a `RF-12`), no funcionales (`RNF-01` a `RNF-06`) y matriz de trazabilidad.
-- [docs/ALGORITHMS_AND_COMPLEXITY.md](docs/ALGORITHMS_AND_COMPLEXITY.md) — Especificación formal de ABB, AVL, rotaciones (`LL`, `RR`, `LR`, `RL`), balanceo manual, recorridos, BFS, DFS, layout 2D y complejidades.
-- [docs/UI_UX_DESIGN.md](docs/UI_UX_DESIGN.md) — Diseño de interfaz moderna, paletas oscura y clara, estados visuales de nodos, animaciones y mensajes de error.
-- [docs/IDE_SETUP_GUIDE.md](docs/IDE_SETUP_GUIDE.md) — Configuración detallada para Code::Blocks, VS Code, CLion, Visual Studio, Qt Creator y modo offline.
-- [docs/DEVELOPMENT_STANDARDS.md](docs/DEVELOPMENT_STANDARDS.md) — Estándares C++17, SOLID, RAII, manejo de errores, seguridad de entradas y Definition of Done.
-- [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) — Estrategia de pruebas unitarias, catálogo `TC-01` a `TC-24` y pruebas manuales de UI.
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Guía de ramas, Conventional Commits en español y checklist de Pull Request.
-- [CHANGELOG.md](CHANGELOG.md) — Registro cronológico de versiones.
+| Documento | Contenido principal | Audiencia |
+| :--- | :--- | :--- |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | *Screaming Architecture*, regla de dependencias, contratos C++17 y ADRs | Desarrolladores / Evaluadores |
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | Requerimientos `RF-01`–`RF-12`, `RNF-01`–`RNF-06` y matriz de trazabilidad | Equipo / Docentes |
+| [docs/ALGORITHMS_AND_COMPLEXITY.md](docs/ALGORITHMS_AND_COMPLEXITY.md) | Pseudocódigo, rotaciones `LL`/`RR`/`LR`/`RL`, BFS/DFS y complejidades | Estudiantes / Revisores |
+| [docs/UI_UX_DESIGN.md](docs/UI_UX_DESIGN.md) | Layout, paletas Oscuro/Claro, estados de nodos, animaciones y errores | Diseño / Frontend GUI |
+| [docs/IDE_SETUP_GUIDE.md](docs/IDE_SETUP_GUIDE.md) | Configuración en Code::Blocks, VS Code, CLion, Visual Studio y modo offline | Todos los usuarios |
+| [docs/DEVELOPMENT_STANDARDS.md](docs/DEVELOPMENT_STANDARDS.md) | Estándares C++17, SOLID, RAII, sanitización y *Definition of Done* | Contribuidores |
+| [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) | Catálogo de pruebas unitarias `TC-01`–`TC-24` y checklist manual | QA / Desarrolladores |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Flujo de ramas, *Conventional Commits* en español y checklist de PR | Contribuidores |
+| [CHANGELOG.md](CHANGELOG.md) | Registro cronológico de cambios | Todos los usuarios |
+
+---
+
+## Hoja de ruta (Roadmap)
+
+- [x] **Fase 1 — Especificación y arquitectura**: suite completa de documentación técnica, diseño UI/UX, guías multi-IDE y estrategia de pruebas.
+- [ ] **Fase 2 — Núcleo puro (`arboris_core` + `arboris_layout`)**: implementación en C++17 de ABB, AVL, recorridos, BFS/DFS, layout 2D y batería `TC-01`–`TC-24`.
+- [ ] **Fase 3 — Interfaz gráfica (`Visualization`)**: paneles Dear ImGui, temas Oscuro/Claro, lienzo interactivo con interpolación y reproductor paso a paso.
+- [ ] **Fase 4 — Empaquetado y verificación multi-IDE**: `CMakeLists.txt`, `Arboris.cbp`, presets académicos y validación en Windows, Linux y macOS.
+
+---
+
+## Ficha académica
+
+| Campo | Detalle |
+| :--- | :--- |
+| **Proyecto** | Arboris — Visualizador Interactivo de Árboles Binarios (ABB / AVL) |
+| **Asignatura** | *Estructuras de Datos / Algoritmos (completar)* |
+| **Universidad / Facultad** | *Completar según institución* |
+| **Docente** | *Completar nombre del docente* |
+| **Integrantes** | *Completar nombres y códigos* |
+| **Periodo académico** | *Completar periodo* |
+
+---
+
+## Contribución
+
+Las contribuciones siguen flujo de ramas (`feature/...`, `bugfix/...`, `docs/...`) y **Conventional Commits** en español. Revisa [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir un Pull Request y consulta [CHANGELOG.md](CHANGELOG.md) para ver los cambios recientes.
