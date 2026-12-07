@@ -23,6 +23,19 @@ $$|\text{FE}(n)| \le 1$$
 
 ---
 
+## 1.1 Estructuras auxiliares implementadas a mano
+
+El núcleo de Arboris no utiliza contenedores de la biblioteca estándar (`<vector>`, `<queue>`, `<stack>`, etc.) ni librerías externas de grafos. Todas las estructuras de soporte se implementan manualmente en `TreeCore/Structures`:
+
+| Estructura | Diseño interno | Complejidad clave |
+| :--- | :--- | :--- |
+| **`BinaryNode`** | `key`, `height`, `BinaryNode* left`, `BinaryNode* right` | Liberación recursiva $O(n)$ en el destructor del árbol |
+| **`DynamicArray<T>`** | Arreglo contiguo con crecimiento geométrico (`capacity *= 2`) | `pushBack`: $O(1)$ amortizado; acceso por índice: $O(1)$ |
+| **`LinkedQueue<T>`** | Lista simplemente enlazada con punteros `front` y `rear` | `enqueue` / `dequeue`: $O(1)$ estricto |
+| **`LinkedStack<T>`** | Lista simplemente enlazada con puntero `top` | `push` / `pop`: $O(1)$ estricto |
+
+---
+
 ## 2. Inserción y eliminación
 
 ### Inserción
@@ -121,7 +134,7 @@ Cuando el usuario trabaja en **Modo ABB** y pulsa **Balancear árbol**, el árbo
 
 ```text
 función balancearABB(raíz):
-    claves = []
+    claves = DynamicArray<int>()
     recolectarInOrden(raíz, claves)       // Lista ordenada en O(n)
     retornar construirBalanceado(claves, 0, claves.tamaño() - 1)
 
@@ -147,7 +160,7 @@ función construirBalanceado(claves, inicio, fin):
 - **Post-orden**: `postOrden(n.izq)` -> `postOrden(n.der)` -> `visitar(n)` *(útil para liberar memoria de abajo hacia arriba)*.
 
 ### 5.2 Búsqueda por Anchura (BFS)
-Explora nivel por nivel usando una cola FIFO (`std::queue<const BinaryNode*>`):
+Explora nivel por nivel usando la cola FIFO propia (`LinkedQueue<const BinaryNode*>`):
 
 ```text
 función bfs(raíz, objetivoOpcional):
@@ -164,7 +177,7 @@ función bfs(raíz, objetivoOpcional):
 ```
 
 ### 5.3 Búsqueda por Profundidad (DFS) y Búsqueda Binaria (BST)
-- **DFS general**: utiliza una pila LIFO (`std::stack<const BinaryNode*>`); apila primero el hijo derecho y luego el izquierdo para que el izquierdo se procese primero, mostrando el estado de la pila en cada paso.
+- **DFS general**: utiliza la pila LIFO propia (`LinkedStack<const BinaryNode*>`); apila primero el hijo derecho y luego el izquierdo para que el izquierdo se procese primero, mostrando el estado de la pila en cada paso.
 - **Búsqueda Binaria (BST)**: aprovecha la propiedad de orden (`objetivo < actual.clave` va a la izquierda; `objetivo > actual.clave` va a la derecha) descartando la mitad del árbol en cada comparación.
 
 ---

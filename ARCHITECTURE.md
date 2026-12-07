@@ -85,6 +85,7 @@ Arboris/
 │   └── TESTING_STRATEGY.md
 ├── src/
 │   ├── TreeCore/
+│   │   ├── Structures/         # Implementaciones manuales: DynamicArray<T>, LinkedQueue<T>, LinkedStack<T>
 │   │   ├── Nodes/              # BinaryNode, métricas de altura y FE
 │   │   ├── BinarySearchTree/   # Inserción, eliminación (3 casos) y búsqueda BST
 │   │   ├── Balancing/          # Rotaciones LL, RR, LR, RL y balanceo manual O(n)
@@ -167,7 +168,7 @@ struct AnimationStep {
     int primaryKey;
     int secondaryKey = 0;       // Nodo auxiliar (ej. pivote o reemplazo)
     std::string message;        // Explicación breve en español para la barra de estado
-    std::vector<int> frontier;  // Estado actual de cola (BFS) o pila (DFS)
+    DynamicArray<int> frontier; // Estado actual de cola (BFS) o pila (DFS)
 };
 
 struct TreeMetrics {
@@ -178,12 +179,19 @@ struct TreeMetrics {
     int maxKey = 0;
 };
 
+struct BinaryNode {
+    int key = 0;
+    int height = 1;
+    BinaryNode* left = nullptr;
+    BinaryNode* right = nullptr;
+};
+
 template <typename T>
 struct OperationResult {
     bool ok = false;
     T value{};
     std::string errorMessage;   // Mensaje legible en español si ok == false
-    std::vector<AnimationStep> trace;
+    DynamicArray<AnimationStep> trace;
 };
 
 } // namespace arboris
@@ -195,7 +203,7 @@ struct OperationResult {
 
 ### ADR-001: C++17 y CMake como base multiplataforma
 - **Decisión**: Usar C++17 y CMake `>= 3.20`.
-- **Motivo**: C++17 ofrece `std::unique_ptr`, `std::optional` y `std::string_view` con soporte maduro en GCC (MinGW-w64), Clang y MSVC. CMake evita mantener archivos de proyecto divergentes para cada sistema operativo.
+- **Motivo**: C++17 ofrece plantillas limpias, `constexpr`, `enum class` y soporte maduro en GCC (MinGW-w64), Clang y MSVC. CMake evita mantener archivos de proyecto divergentes para cada sistema operativo.
 
 ### ADR-002: Dear ImGui + GLFW + OpenGL3 para la interfaz gráfica
 - **Decisión**: Usar Dear ImGui (`v1.92.5`) sobre GLFW (`3.4`) y OpenGL 3.2+, dibujando el árbol mediante `ImDrawList`.
@@ -212,3 +220,7 @@ struct OperationResult {
 ### ADR-005: Compatibilidad con Code::Blocks ante la deprecación del generador en CMake 3.27+
 - **Decisión**: Proveer `Arboris.cbp` configurado como *Custom Makefile* que delega en `cmake --build build`, además de documentar la compilación nativa directa con MSYS2.
 - **Motivo**: CMake 3.27+ deprecó el generador `CodeBlocks - MinGW Makefiles`. Usar *Custom Makefile* garantiza compatibilidad con versiones actuales de CMake y Code::Blocks sin duplicar reglas de compilación.
+
+### ADR-006: Implementación 100% manual de estructuras de datos (cero contenedores STL ni librerías de grafos)
+- **Decisión**: Prohibir el uso de `<vector>`, `<queue>`, `<stack>`, `<list>`, `<deque>`, `<set>`, `<map>`, `<unordered_map>`, `<algorithm>` y cualquier librería especializada de árboles o grafos en `TreeCore`, `TreeLayout` e `InputValidation`.
+- **Motivo**: Cumplir el requisito académico de construir todas las estructuras desde cero (`BinaryNode`, `DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`) con encapsulación RAII propia (Regla de los 5: destructor, constructor/asignación por copia y por movimiento) para garantizar cero fugas de memoria sin depender de contenedores prefabricados.

@@ -15,6 +15,7 @@
   <img src="https://img.shields.io/badge/Code%3A%3ABlocks-Ready-10B981?style=flat-square" alt="Code::Blocks Ready" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-475569?style=flat-square" alt="Plataformas" />
   <img src="https://img.shields.io/badge/Tests-GoogleTest%20v1.18.0-F59E0B?style=flat-square" alt="GoogleTest" />
+  <img src="https://img.shields.io/badge/Estructuras-100%25%20a%20mano%20(Sin%20STL)-7C3AED?style=flat-square" alt="Estructuras 100% a mano" />
 </p>
 
 <p>
@@ -32,7 +33,7 @@
 
 ## Descripción general
 
-**Arboris** es una aplicación de escritorio multiplataforma diseñada para construir, inspeccionar, balancear y animar árboles binarios en tiempo real. Su núcleo algorítmico (`arboris_core`) y motor de posicionamiento (`arboris_layout`) están completamente desacoplados de la capa gráfica (**Dear ImGui + GLFW + OpenGL3**), lo que garantiza ejecución determinista, pruebas unitarias sin entorno gráfico y portabilidad directa entre **Code::Blocks** y cualquier IDE moderno basado en **CMake**.
+**Arboris** es una aplicación de escritorio multiplataforma diseñada para construir, inspeccionar, balancear y animar árboles binarios en tiempo real. Su núcleo algorítmico (`arboris_core`) y motor de posicionamiento (`arboris_layout`) implementan **desde cero** todas las estructuras de datos (`BinaryNode`, `DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`) sin utilizar `std::vector`, `std::queue`, `std::stack` ni librerías externas de árboles o grafos. Además, permanecen completamente desacoplados de la capa gráfica (**Dear ImGui + GLFW + OpenGL3**), lo que garantiza pruebas unitarias sin entorno gráfico y portabilidad directa entre **Code::Blocks** y cualquier IDE moderno basado en **CMake**.
 
 ---
 
@@ -44,7 +45,7 @@
 | **Eliminación completa** | 3 casos clásicos | Soporta nodos hoja, nodos con un hijo y nodos con dos hijos mediante reemplazo por el **sucesor in-orden**, emitiendo pasos de animación verificables. |
 | **Balanceo dual ABB / AVL** | Manual + Automático | **Modo ABB**: muestra el Factor de Equilibrio (`FE = altura(izq) - altura(der)`), marca desequilibrios (`\|FE\| > 1`) e incluye balanceo manual en `O(n)`. **Modo AVL**: ejecuta rotaciones `LL`, `RR`, `LR` y `RL` automáticamente. |
 | **Recorridos sistemáticos** | Pre, In y Post-orden | Ilumina cada nodo siguiendo `Raíz -> Izq -> Der`, `Izq -> Raíz -> Der` y `Izq -> Der -> Raíz`, mostrando la secuencia resultante en vivo. |
-| **Búsquedas en grafo y ABB** | BFS, DFS y Binaria | **BFS** exhibe el estado de la cola FIFO por nivel; **DFS** muestra la pila LIFO; **Búsqueda Binaria** descarta subárboles y reporta comparaciones realizadas. |
+| **Búsquedas en grafo y ABB** | BFS, DFS y Binaria | **BFS** exhibe el estado de la cola propia `LinkedQueue` por nivel; **DFS** muestra la pila propia `LinkedStack`; **Búsqueda Binaria** descarta subárboles y reporta comparaciones realizadas. |
 | **Lienzo 2D y animación** | Interactivo a 60+ FPS | Pan con arrastre, zoom centrado en el cursor, autoajuste al viewport, tema **Oscuro / Claro**, interpolación `easeOutCubic` y reproductor paso a paso (`0.25x` a `4.0x`). |
 | **Persistencia y utilidades** | Presets y archivos locales | Incluye árboles de prueba predefinidos (casos de rotación, árboles degenerados), generador aleatorio sin duplicados y guardado/carga local. |
 
@@ -71,11 +72,14 @@ Consulta los contratos de dominio en C++17, la matriz de targets CMake y los Reg
 
 | Componente | Versión | Rol | Justificación |
 | :--- | :--- | :--- | :--- |
-| **C++** | C++17 | Lenguaje base | RAII estricto (`std::unique_ptr`), `std::optional`, `std::string_view` y amplia compatibilidad de compiladores. |
+| **C++** | C++17 | Lenguaje base | Implementación manual de nodos y estructuras propias (`DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`) con gestión de memoria RAII (Regla de los 5), sin contenedores STL ni librerías de árboles/grafos en el dominio. |
 | **CMake** | `>= 3.20` | Build system | Orquestación multiplataforma unificada para terminal, Code::Blocks e IDEs modernos. |
 | **GLFW** | `3.4` | Ventana, OpenGL e inputs | Abstracción ligera en C para Windows, Linux y macOS sin acoplarse a Win32 ni X11. |
 | **Dear ImGui** | `v1.92.5` | UI moderna y dibujo 2D | Paneles responsivos, temas Oscuro/Claro y primitivas `ImDrawList` con cargador OpenGL integrado (`imgui_impl_opengl3_loader.h`), sin requerir GLAD ni GLEW. |
 | **GoogleTest** | `v1.18.0` | Pruebas unitarias | Enlazado únicamente en el target `arboris_tests` (`-DARBORIS_BUILD_TESTS=ON`), sin impacto en el binario final. |
+
+> [!NOTE]
+> **Estructuras 100% implementadas a mano:** `Dear ImGui + GLFW + OpenGL3` se utilizan únicamente en `src/Visualization/` para dibujar la interfaz gráfica moderna. Toda la lógica de árboles, colas, pilas, arreglos dinámicos, recorridos y búsquedas en `src/TreeCore/`, `src/TreeLayout/` y `src/InputValidation/` está escrita a mano sin `<vector>`, `<queue>`, `<stack>`, `<set>`, `<map>` ni librerías de grafos.
 
 > [!TIP]
 > **Resolución automática de dependencias:** `CMakeLists.txt` descarga **GLFW**, **Dear ImGui** y **GoogleTest** automáticamente con `FetchContent` en la primera configuración. Si compilas sin conexión a internet o prefieres usar librerías del sistema, consulta la configuración `-DARBORIS_OFFLINE=ON` en [docs/IDE_SETUP_GUIDE.md](docs/IDE_SETUP_GUIDE.md).
@@ -262,7 +266,7 @@ Para pseudocódigo detallado y diagramas de rotaciones `LL`, `RR`, `LR` y `RL`, 
 
 ## Pruebas automatizadas
 
-Las pruebas unitarias (`TC-01` a `TC-24`) validan `arboris_core`, `arboris_layout` e `InputValidation` sin abrir ventana gráfica:
+Las pruebas unitarias (`TC-01` a `TC-27`) validan `arboris_core` (incluyendo `DynamicArray<T>`, `LinkedQueue<T>` y `LinkedStack<T>`), `arboris_layout` e `InputValidation` sin abrir ventana gráfica:
 
 ```bash
 cmake -S . -B build -DARBORIS_BUILD_TESTS=ON
@@ -312,7 +316,7 @@ Arboris/
 ## Hoja de ruta (Roadmap)
 
 - [x] **Fase 1 — Especificación y arquitectura**: suite completa de documentación técnica, diseño UI/UX, guías multi-IDE y estrategia de pruebas.
-- [ ] **Fase 2 — Núcleo puro (`arboris_core` + `arboris_layout`)**: implementación en C++17 de ABB, AVL, recorridos, BFS/DFS, layout 2D y batería `TC-01`–`TC-24`.
+- [ ] **Fase 2 — Núcleo puro (`arboris_core` + `arboris_layout`)**: implementación manual en C++17 de `DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`, ABB, AVL, recorridos, BFS/DFS, layout 2D y batería `TC-01`–`TC-27`.
 - [ ] **Fase 3 — Interfaz gráfica (`Visualization`)**: paneles Dear ImGui, temas Oscuro/Claro, lienzo interactivo con interpolación y reproductor paso a paso.
 - [ ] **Fase 4 — Empaquetado y verificación multi-IDE**: `CMakeLists.txt`, `Arboris.cbp`, presets académicos y validación en Windows, Linux y macOS.
 

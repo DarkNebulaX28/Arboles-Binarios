@@ -12,7 +12,9 @@ Este documento establece las reglas de calidad de código, arquitectura, manejo 
   - *Single Responsibility*: cada clase o función resuelve un único problema (por ejemplo, `AvlBalancer` no formatea texto de UI).
   - *Open/Closed*: nuevos recorridos o formatos de persistencia se añaden sin modificar los algoritmos base de inserción/eliminación.
   - *Dependency Inversion*: `Persistence` define interfaces puras (`ITreeRepository`) implementadas en la capa de adaptadores.
-- **Gestión de memoria RAII**: los nodos del árbol se gestionan exclusivamente con `std::unique_ptr<BinaryNode>`. Se prohíbe `new`/`delete` manual en el código de aplicación.
+- **Prohibición de contenedores STL y librerías especializadas + RAII propio (Regla de los 5)**:
+  - Queda estrictamente prohibido incluir `<vector>`, `<queue>`, `<stack>`, `<list>`, `<deque>`, `<set>`, `<map>`, `<unordered_map>`, `<algorithm>` o librerías externas de árboles/grafos en `src/TreeCore/`, `src/TreeLayout/` y `src/InputValidation/`.
+  - Toda asignación dinámica (`new`/`delete`, `new[]`/`delete[]`) queda encapsulada exclusivamente dentro de las clases propietarias (`BinaryTree`, `DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`), las cuales implementan destructor, constructor/asignación por copia profunda y movimiento (Regla de los 5) para evitar fugas y dobles liberaciones.
 
 ---
 
@@ -55,7 +57,7 @@ Ninguna funcionalidad o corrección se considera terminada hasta cumplir todos l
 
 - [ ] Compila sin errores ni warnings nuevos con `-Wall -Wextra -Wpedantic` en C++17.
 - [ ] Pasa el formateo con `clang-format`.
-- [ ] `TreeCore` y `TreeLayout` no importan ninguna librería de UI o ventana.
-- [ ] Todas las pruebas unitarias en `ctest` pasan al 100% y el cambio incluye casos de prueba nuevos si aplica.
+- [ ] `TreeCore`, `TreeLayout` e `InputValidation` no incluyen contenedores STL (`<vector>`, `<queue>`, `<stack>`, `<list>`, `<set>`, `<map>`, `<algorithm>`) ni librerías de UI o ventana.
+- [ ] Todas las pruebas unitarias en `ctest` pasan al 100% sin fugas de memoria y el cambio incluye casos de prueba nuevos si aplica.
 - [ ] La nueva funcionalidad o flag CLI está documentada en `README.md` (`--help`) y en la carpeta `docs/`.
 - [ ] Probado manualmente en **Code::Blocks** o compilación MinGW/GCC equivalente.

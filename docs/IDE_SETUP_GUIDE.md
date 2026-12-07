@@ -109,7 +109,7 @@ CMake `3.27+` declaró obsoleto el generador `CodeBlocks - MinGW Makefiles`. La 
 | Error o síntoma | Causa probable | Solución |
 | :--- | :--- | :--- |
 | `mingw32-make` o `g++` no se reconoce en Windows | Falta `C:\msys64\ucrt64\bin` en el `PATH` | Agrega la ruta a las variables de entorno del sistema y reinicia Code::Blocks/terminal. |
-| Error de compilación con `std::optional` o `structured bindings` | Compilador en modo C++11/C++14 por defecto | Verifica `-std=c++17` en `CMakeLists.txt` o en **Build options** de Code::Blocks. |
+| Error de compilación con `if constexpr` o `structured bindings` | Compilador en modo C++11/C++14 por defecto | Verifica `-std=c++17` en `CMakeLists.txt` o en **Build options** de Code::Blocks. |
 | `undefined reference to glfwInit` / `glClear` | Faltan librerías en el enlazador | En Windows enlaza `glfw3`, `opengl32`, `gdi32`, `user32`, `shell32` en ese orden. |
 | La ventana gráfica abre y se cierra al instante o falla OpenGL | Driver gráfico sin soporte OpenGL 3.2+ | Actualiza el driver de GPU; ejecuta `./build/arboris --debug` desde terminal para ver el mensaje exacto. |
 | `FetchContent` falla al descargar Dear ImGui o GLFW | Sin acceso a internet o proxy corporativo | Usa `-DARBORIS_OFFLINE=ON` con las librerías locales o `pacman`/`apt` según la Sección 1. |

@@ -5,6 +5,7 @@ Todos los cambios relevantes de este proyecto se documentan siguiendo el formato
 ## [Sin publicar]
 
 ### Cambiado
+- Política de implementación 100% manual para todas las estructuras de datos del dominio (`BinaryNode`, `DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`), prohibiendo contenedores STL y librerías de grafos/árboles (`RNF-07`, `ADR-006`, `TC-25`–`TC-27`).
 - Rediseño integral de [README.md](README.md) con estructura profesional de repositorio insignia, badges técnicos, secciones desplegables por sistema operativo y logotipo vectorial en [docs/assets/arboris-logo.svg](docs/assets/arboris-logo.svg).
 
 ### Agregado

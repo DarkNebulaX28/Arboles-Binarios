@@ -18,7 +18,7 @@ ctest --test-dir build --output-on-failure
 
 ---
 
-## 2. Catálogo de casos de prueba unitarios (`TC-01` a `TC-24`)
+## 2. Catálogo de casos de prueba unitarios (`TC-01` a `TC-27`)
 
 ### Inserción, búsqueda y eliminación (ABB)
 
@@ -65,9 +65,19 @@ ctest --test-dir build --output-on-failure
 | ID | Caso de prueba | Entrada / Escenario | Resultado esperado |
 | :--- | :--- | :--- | :--- |
 | `TC-21` | Sanitización de texto inválido | `""`, `"abc"`, `"12, x, 3"`, `"1000000"` | Rechazado con mensaje en español sin lanzar excepción no controlada |
-| `TC-22` | Parseo de lote mixto válido | `"50, 25  75, -10"` | Vector `[50, 25, 75, -10]` |
+| `TC-22` | Parseo de lote mixto válido | `"50, 25  75, -10"` | `DynamicArray<int>` `[50, 25, 75, -10]` |
 | `TC-23` | No superposición horizontal en `TreeLayout` | Árbol con 50 nodos aleatorios | Ningún par de nodos tiene `|x1 - x2| < minNodeSpacingX` si comparten nivel |
 | `TC-24` | Profundidad vertical monótona en `TreeLayout` | Todo par padre-hijo | Siempre `child.y > parent.y` con separación `levelSpacingY` |
+
+### Estructuras de datos manuales (`TreeCore/Structures`)
+
+| ID | Caso de prueba | Entrada / Escenario | Resultado esperado |
+| :--- | :--- | :--- | :--- |
+| `TC-25` | `DynamicArray<T>` | Inserciones hasta provocar múltiples redimensionamientos (`capacity *= 2`), copia profunda y movimiento | Tamaño, capacidad y elementos íntegros sin fugas ni doble liberación |
+| `TC-26` | `LinkedQueue<T>` | `enqueue`/`dequeue` alternados y lectura en cola vacía | Estricto orden FIFO; consulta segura en cola vacía |
+| `TC-27` | `LinkedStack<T>` | `push`/`pop` alternados y lectura en pila vacía | Estricto orden LIFO; consulta segura en pila vacía |
+
+> **Verificación de memoria**: al compilar `arboris_tests` en Linux o macOS, se recomienda habilitar `-fsanitize=address,undefined` en modo Debug para certificar cero fugas de memoria en la gestión manual de punteros.
 
 ---
 

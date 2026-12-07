@@ -65,13 +65,13 @@ Este documento define los requerimientos funcionales, no funcionales y criterios
   - La barra inferior muestra la secuencia acumulada en tiempo real mientras cada nodo se ilumina en el lienzo.
 
 ### RF-06: Búsqueda por Anchura (BFS)
-- **Descripción**: Recorre el árbol nivel por nivel desde la raíz utilizando una cola FIFO, permitiendo opcionalmente detenerse al encontrar un valor objetivo.
+- **Descripción**: Recorre el árbol nivel por nivel desde la raíz utilizando la cola FIFO propia (`LinkedQueue`), permitiendo opcionalmente detenerse al encontrar un valor objetivo.
 - **Criterios de aceptación**:
   - Los nodos se visitan en orden estricto de nivel (`profundidad 0, 1, 2...` de izquierda a derecha).
   - El panel de reproducción muestra el contenido actual de la cola FIFO en cada paso.
 
 ### RF-07: Búsqueda por Profundidad (DFS) y Búsqueda Binaria (BST)
-- **Descripción**: El usuario puede ejecutar una búsqueda en profundidad general (DFS con pila LIFO) o una búsqueda binaria dirigida (comparando `clave < actual` / `clave > actual`).
+- **Descripción**: El usuario puede ejecutar una búsqueda en profundidad general (DFS con la pila LIFO propia `LinkedStack`) o una búsqueda binaria dirigida (comparando `clave < actual` / `clave > actual`).
 - **Criterios de aceptación**:
   - Si el valor existe, el nodo objetivo queda resaltado en estado *Encontrado* y se reporta el número de comparaciones/pasos.
   - Si no existe, se muestra el mensaje `"El valor X no se encuentra en el árbol"` al finalizar la traza.
@@ -110,6 +110,7 @@ Este documento define los requerimientos funcionales, no funcionales y criterios
 | **RNF-04** | Usabilidad | Interfaz moderna y legible | Tema oscuro y tema claro con contraste legible; estados de nodo diferenciados por color y forma/borde. |
 | **RNF-05** | Mantenibilidad | Separación dominio / UI | `TreeCore` y `TreeLayout` deben compilar sin enlazar GLFW, OpenGL ni Dear ImGui. |
 | **RNF-06** | Confiabilidad | Cobertura de pruebas | El 100% de las operaciones de `TreeCore`, `TreeLayout` e `InputValidation` cubiertas por pruebas unitarias en `arboris_tests`. |
+| **RNF-07** | Implementación manual | Cero contenedores STL ni librerías de grafos | Prohibido usar `<vector>`, `<queue>`, `<stack>`, `<list>`, `<set>`, `<map>`, `<algorithm>` o librerías especializadas de árboles/grafos en `TreeCore`, `TreeLayout` e `InputValidation`; toda estructura auxiliar debe ser propia y libre de fugas de memoria (`TC-25` a `TC-27`). |
 
 ---
 
@@ -129,3 +130,4 @@ Este documento define los requerimientos funcionales, no funcionales y criterios
 | `RF-10` Métricas y generador aleatorio | `TreeCore/Nodes`, `Visualization` | `TC-12`, Prueba manual `UI-03` |
 | `RF-11` Presets y persistencia | `Persistence`, `Visualization` | Prueba manual `UI-04` |
 | `RF-12` Validación y CLI | `InputValidation`, `App` | `TC-21`, `TC-22`, Prueba manual `CLI-01` |
+| `RNF-07` Estructuras 100% a mano | `TreeCore/Structures` | `TC-25`, `TC-26`, `TC-27` |
