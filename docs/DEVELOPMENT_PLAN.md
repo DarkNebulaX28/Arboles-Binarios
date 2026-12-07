@@ -40,10 +40,10 @@ La división respeta los límites de **Screaming Architecture** en `src/` para q
 ### Día 1 — Lunes 07/12/2026: Fundamentos, Build, Estructuras Manuales y Base Visual
 
 #### Anthony Aimacaña (`feature/anthony-build-estructuras`)
-- [ ] Configurar `CMakeLists.txt` (`FetchContent` + opción `-DARBORIS_OFFLINE=ON`) y `Arboris.cbp` (*Custom Makefile*) verificando compilación en Windows (MSYS2 UCRT64) y Code::Blocks.
-- [ ] Implementar a mano en `TreeCore/Structures`: `DynamicArray<T>`, `LinkedQueue<T>` y `LinkedStack<T>` aplicando la Regla de los 5 (destructor, copia profunda y movimiento).
-- [ ] Implementar `BinaryNode`, cálculo de altura y `FE = altura(izq) - altura(der)` en `TreeCore/Nodes`.
-- [ ] Escribir y validar las pruebas unitarias `TC-25`–`TC-27`.
+- [x] Configurar `CMakeLists.txt` (`FetchContent` + opción `-DARBORIS_OFFLINE=ON`) y `Arboris.cbp` (*Custom Makefile*) verificando compilación en Windows (MSYS2 UCRT64) y Code::Blocks.
+- [x] Implementar a mano en `TreeCore/Structures`: `DynamicArray<T>`, `LinkedQueue<T>` y `LinkedStack<T>` aplicando la Regla de los 5 (destructor, copia profunda y movimiento).
+- [x] Implementar `BinaryNode`, cálculo de altura y `FE = altura(izq) - altura(der)` en `TreeCore/Nodes`.
+- [x] Escribir y validar las pruebas unitarias `TC-25`–`TC-27`.
 
 #### Ronald Tipan (`feature/ronald-abb-validacion`)
 - [ ] Implementar `InputValidation` (enteros individuales, lotes separados por comas/espacios, rango `-999999` a `999999` y mensajes de error en español).

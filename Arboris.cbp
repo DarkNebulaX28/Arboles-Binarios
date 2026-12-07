@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="Arboris" />
+		<Option makefile_is_custom="1" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<MakeCommands>
+			<Build command="cmake --build build" />
+			<CompileFile command="cmake --build build" />
+			<Clean command="cmake --build build --target clean" />
+			<DistClean command="cmake --build build --target clean" />
+		</MakeCommands>
+		<Build>
+			<Target title="Debug">
+				<Option output="build/arboris" prefix_auto="1" extension_auto="1" />
+				<Option object_output="build/obj/Debug/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<MakeCommands>
+					<Build command="cmake --build build" />
+					<CompileFile command="cmake --build build" />
+					<Clean command="cmake --build build --target clean" />
+					<DistClean command="cmake --build build --target clean" />
+				</MakeCommands>
+			</Target>
+			<Target title="Release">
+				<Option output="build/arboris" prefix_auto="1" extension_auto="1" />
+				<Option object_output="build/obj/Release/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<MakeCommands>
+					<Build command="cmake --build build" />
+					<CompileFile command="cmake --build build" />
+					<Clean command="cmake --build build --target clean" />
+					<DistClean command="cmake --build build --target clean" />
+				</MakeCommands>
+			</Target>
+			<Target title="Tests">
+				<Option output="build/arboris_tests" prefix_auto="1" extension_auto="1" />
+				<Option object_output="build/obj/Tests/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<MakeCommands>
+					<Build command="cmake --build build --target arboris_tests" />
+					<CompileFile command="cmake --build build --target arboris_tests" />
+					<Clean command="cmake --build build --target clean" />
+					<DistClean command="cmake --build build --target clean" />
+				</MakeCommands>
+			</Target>
+		</Build>
+		<Unit filename="CMakeLists.txt" />
+		<Unit filename="src/TreeCore/Nodes/BinaryNode.cpp" />
+		<Unit filename="src/TreeCore/Nodes/BinaryNode.hpp" />
+		<Unit filename="src/TreeCore/Structures/DynamicArray.hpp" />
+		<Unit filename="src/TreeCore/Structures/LinkedQueue.hpp" />
+		<Unit filename="src/TreeCore/Structures/LinkedStack.hpp" />
+		<Unit filename="tests/TreeCore/BinaryNodeTests.cpp" />
+		<Unit filename="tests/TreeCore/StructuresTests.cpp" />
+		<Extensions />
+	</Project>
+</CodeBlocks_project_file>
