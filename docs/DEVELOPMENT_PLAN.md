@@ -35,57 +35,82 @@ La división respeta los límites de **Screaming Architecture** en `src/` para q
 
 ---
 
-## 3. Planificación día por día
+## 3. Planificación día por día (por integrante)
 
-### Día 1 — Lunes 07/12/2026: Fundamentos, Build y Núcleo ABB
+### Día 1 — Lunes 07/12/2026: Fundamentos, Build, Estructuras Manuales y Base Visual
 
-- **Ramas sugeridas**: `feature/build-y-estructuras-manuales`, `feature/abb-basico`
-- **Tareas**:
-  1. Configurar `CMakeLists.txt` (`FetchContent` + opción `-DARBORIS_OFFLINE=ON`) y `Arboris.cbp` (*Custom Makefile*) verificando compilación en Windows (MSYS2 UCRT64) y Code::Blocks.
-  2. Implementar a mano en `TreeCore/Structures`: `DynamicArray<T>`, `LinkedQueue<T>` y `LinkedStack<T>` aplicando la Regla de los 5 (destructor, copia profunda y movimiento).
-  3. Implementar `BinaryNode`, cálculo de altura y `FE = altura(izq) - altura(der)`.
-  4. Implementar inserción, rechazo de duplicados, búsqueda binaria y eliminación (3 casos: hoja, un hijo, dos hijos por sucesor in-orden) en `TreeCore/BinarySearchTree`.
-  5. Implementar `InputValidation` (enteros individuales y lotes) y las primeras pruebas unitarias (`TC-01`–`TC-06`, `TC-21`–`TC-22`, `TC-25`–`TC-27`).
-- **Criterio de cierre (*Daily Gate 1*)**: `arboris_core` compila sin warnings (`-Wall -Wextra -Wpedantic`) y las pruebas base de estructuras manuales y ABB pasan en `ctest`.
+#### Anthony Aimacaña (`feature/anthony-build-estructuras`)
+- [ ] Configurar `CMakeLists.txt` (`FetchContent` + opción `-DARBORIS_OFFLINE=ON`) y `Arboris.cbp` (*Custom Makefile*) verificando compilación en Windows (MSYS2 UCRT64) y Code::Blocks.
+- [ ] Implementar a mano en `TreeCore/Structures`: `DynamicArray<T>`, `LinkedQueue<T>` y `LinkedStack<T>` aplicando la Regla de los 5 (destructor, copia profunda y movimiento).
+- [ ] Implementar `BinaryNode`, cálculo de altura y `FE = altura(izq) - altura(der)` en `TreeCore/Nodes`.
+- [ ] Escribir y validar las pruebas unitarias `TC-25`–`TC-27`.
 
----
+#### Ronald Tipan (`feature/ronald-abb-validacion`)
+- [ ] Implementar `InputValidation` (enteros individuales, lotes separados por comas/espacios, rango `-999999` a `999999` y mensajes de error en español).
+- [ ] Implementar inserción, rechazo de duplicados, búsqueda binaria y eliminación (3 casos: hoja, un hijo, dos hijos por sucesor in-orden) en `TreeCore/BinarySearchTree`.
+- [ ] Escribir y validar las pruebas unitarias `TC-01`–`TC-06` y `TC-21`–`TC-22`.
 
-### Día 2 — Martes 08/12/2026: Balanceo AVL, Recorridos, BFS/DFS y Layout 2D
+#### Lenin Tipantiza (`feature/lenin-layout-ventana-base`)
+- [ ] Implementar el algoritmo base de `TreeLayout` (pasada In-orden horizontal + profundidad vertical en $O(n)$ sin superposición) y las pruebas `TC-23`–`TC-24`.
+- [ ] Levantar el esqueleto de ventana **GLFW + OpenGL3 + Dear ImGui** en `Visualization` con barras superior, lateral e inferior según [docs/UI_UX_DESIGN.md](UI_UX_DESIGN.md).
 
-- **Ramas sugeridas**: `feature/balanceo-avl-y-manual`, `feature/recorridos-bfs-dfs`, `feature/tree-layout-2d`
-- **Tareas**:
-  1. Implementar rotaciones AVL (`LL`, `RR`, `LR`, `RL`) con actualización de alturas y rebalanceo en inserción y eliminación.
-  2. Implementar modo dual (`StandardBST` / `AutoAVL`) y balanceo manual en $O(n)$ mediante reconstrucción In-orden sobre `DynamicArray<int>`.
-  3. Implementar recorridos **Pre-orden**, **In-orden** y **Post-orden** en `TreeCore/Traversals`.
-  4. Implementar **BFS** (con `LinkedQueue`) y **DFS** (con `LinkedStack`) en `TreeCore/GraphSearch`, emitiendo trazas completas de `AnimationStep` (incluyendo estado de frontera).
-  5. Implementar `TreeLayout` (pasada In-orden horizontal + profundidad vertical en $O(n)$ sin superposición).
-  6. Completar la batería completa de pruebas `TC-01`–`TC-27` (incluyendo carga aleatoria de 1,000 operaciones `TC-12` y pruebas de layout `TC-23`–`TC-24`).
-- **Criterio de cierre (*Daily Gate 2*)**: `ctest` pasa **27/27** pruebas en verde y una revisión confirma cero inclusiones de `<vector>`, `<queue>`, `<stack>`, `<set>`, `<map>` o `<algorithm>` en `TreeCore`, `TreeLayout` e `InputValidation`.
+- **Criterio de cierre (*Daily Gate 1*)**: `arboris_core` y `arboris_layout` compilan sin warnings (`-Wall -Wextra -Wpedantic`), pasan las pruebas base en `ctest` y la ventana vacía de Dear ImGui abre correctamente.
 
 ---
 
-### Día 3 — Miércoles 09/12/2026: Interfaz Gráfica Moderna, Animaciones y Presets
+### Día 2 — Martes 08/12/2026: Balanceo AVL, Recorridos, BFS/DFS, Eventos y Lienzo 2D
 
-- **Ramas sugeridas**: `feature/gui-imgui-canvas`, `feature/animaciones-y-presets`
-- **Tareas**:
-  1. Levantar ventana **GLFW + OpenGL3 + Dear ImGui** en `Visualization` con barras superior, lateral e inferior según [docs/UI_UX_DESIGN.md](UI_UX_DESIGN.md).
-  2. Implementar lienzo 2D con `ImDrawList`: dibujo de nodos (clave, `h`, `FE`), aristas, paneo con arrastre, zoom centrado en el cursor, botón **Centrar vista** e inspección de nodo.
-  3. Integrar paletas **Tema Oscuro / Tema Claro** y semántica visual por estado (normal, comparando, encontrado, en cola/pila, visitado, desequilibrado `|FE| > 1`, pivote de rotación, marcado para eliminar).
-  4. Conectar reproductor de animaciones (`easeOutCubic`, reproducción/pausa, paso anterior/siguiente, velocidad `0.25x`–`4.0x`, secuencia y frontera BFS/DFS en vivo).
-  5. Implementar `Persistence` (presets académicos y guardado/carga `.arboris`) y `App/` (argumentos CLI `--help`, `--version`, `--debug`, `--theme`, códigos de salida `0`–`3`).
-- **Criterio de cierre (*Daily Gate 3*)**: aplicación gráfica ejecutable y fluida (`>= 60 FPS`) con todas las operaciones funcionales desde la UI.
+#### Anthony Aimacaña (`feature/anthony-eventos-app`)
+- [ ] Implementar `TreeCore/Events` (`AnimationStep`, `OperationTrace`, `OperationResult<T>`, `TreeMetrics`, `TreeSnapshot`).
+- [ ] Implementar `src/App/` (argumentos CLI `--help`, `--version`, `--debug`, `--verbose`, `--theme`, logger y códigos de salida `0`–`3`).
+- [ ] Revisar e integrar las ramas del Día 1 en `main`.
+
+#### Ronald Tipan (`feature/ronald-avl-recorridos-busquedas`)
+- [ ] Implementar rotaciones AVL (`LL`, `RR`, `LR`, `RL`) con actualización de alturas y rebalanceo en inserción y eliminación.
+- [ ] Implementar modo dual (`StandardBST` / `AutoAVL`) y balanceo manual en $O(n)$ mediante reconstrucción In-orden sobre `DynamicArray<int>`.
+- [ ] Implementar recorridos **Pre-orden**, **In-orden** y **Post-orden** en `TreeCore/Traversals`, y **BFS** (con `LinkedQueue`) y **DFS** (con `LinkedStack`) en `TreeCore/GraphSearch` emitiendo `AnimationStep` con estado de frontera.
+- [ ] Completar las pruebas unitarias `TC-07`–`TC-20` (incluyendo prueba de estrés AVL `TC-12` de 1,000 operaciones).
+
+#### Lenin Tipantiza (`feature/lenin-canvas-temas`)
+- [ ] Implementar el lienzo 2D interactivo en `ImDrawList`: dibujo de nodos (clave, `h`, `FE`), aristas, paneo con arrastre, zoom centrado en el cursor y botón **Centrar vista**.
+- [ ] Integrar paletas **Tema Oscuro / Tema Claro** y semántica visual por estado (normal, comparando, encontrado, en cola/pila, visitado, desequilibrado `|FE| > 1`, pivote de rotación, marcado para eliminar).
+
+- **Criterio de cierre (*Daily Gate 2*)**: `ctest` pasa **27/27** pruebas en verde, una auditoría confirma cero inclusiones de `<vector>`, `<queue>`, `<stack>`, `<set>`, `<map>` o `<algorithm>` en el dominio, y el lienzo renderiza árboles estáticos con pan/zoom.
 
 ---
 
-### Día 4 — Jueves 10/12/2026: Integración Final, Validación en Code::Blocks y Entrega
+### Día 3 — Miércoles 09/12/2026: Integración Completa, Animaciones y Presets
 
-- **Ramas sugeridas**: `bugfix/ajustes-finales`, `docs/cierre-v1`
-- **Tareas**:
-  1. Ejecutar el protocolo manual completo de [docs/TESTING_STRATEGY.md](TESTING_STRATEGY.md): `UI-01` a `UI-04`, `CLI-01` y `IDE-01`.
-  2. Verificar apertura, compilación (`F9`) y ejecución limpia en **Code::Blocks** (`Arboris.cbp`) y en un segundo IDE moderno (VS Code / CLion).
-  3. Corregir cualquier detalle visual, mensaje de error en español o ajuste de cámara en presets.
-  4. Actualizar [CHANGELOG.md](../CHANGELOG.md) con la versión de entrega (`v1.0.0`), hacer merge final a `main` y crear el tag `v1.0.0`.
-  5. Preparar guion de demostración en vivo (inserción por lote, desequilibrio ABB vs rotación `LR` en AVL, eliminación de raíz con 2 hijos, recorridos, BFS/DFS) para la **Ingeniera Mayra Alvarez**.
+#### Anthony Aimacaña (`feature/anthony-integracion-gui-core`)
+- [ ] Conectar `App`, `Visualization`, `TreeCore` y `TreeLayout` manteniendo desacoplamiento total del dominio respecto a Dear ImGui/GLFW.
+- [ ] Enlazar controles de operaciones en UI (insertar, lote, eliminar, buscar binaria/BFS/DFS, recorridos, balancear, limpiar) y verificar build sin warnings + `ctest` 27/27.
+
+#### Ronald Tipan (`feature/ronald-presets-auditoria`)
+- [ ] Implementar presets académicos (árbol degenerado, casos `LL`/`RR`/`LR`/`RL`, árbol completo) y generador aleatorio sin duplicados.
+- [ ] Ejecutar auditoría de memoria / Regla de los 5 (idealmente con `-fsanitize=address,undefined`) y validar todos los casos borde y mensajes de error en español desde la UI.
+
+#### Lenin Tipantiza (`feature/lenin-animaciones-persistencia`)
+- [ ] Implementar interpolación `easeOutCubic` y reproductor paso a paso (reproducir/pausar, paso anterior/siguiente, ir al final, velocidad `0.25x`–`4.0x`, secuencia y frontera BFS/DFS en vivo).
+- [ ] Implementar inspección de nodo en lienzo, panel de métricas en tiempo real y guardado/carga `.arboris` en `Persistence`.
+
+- **Criterio de cierre (*Daily Gate 3*)**: aplicación gráfica completa ejecutable y fluida (`>= 60 FPS`) con todas las operaciones, animaciones y presets funcionando en vivo.
+
+---
+
+### Día 4 — Jueves 10/12/2026: QA Final, Validación en Code::Blocks y Entrega
+
+#### Anthony Aimacaña (`docs/cierre-v1`)
+- [ ] Validar `IDE-01` abriendo `Arboris.cbp` en **Code::Blocks** (`F9`) y en un segundo IDE moderno (VS Code / CLion), además de `CLI-01`.
+- [ ] Actualizar [CHANGELOG.md](../CHANGELOG.md) a `v1.0.0`, realizar merge final a `main` y crear el tag `v1.0.0`.
+
+#### Ronald Tipan (`bugfix/qa-algoritmos`)
+- [ ] Ejecutar auditoría final de `RNF-07` (cero contenedores STL y cero librerías de grafos en dominio) y corrida completa `ctest --test-dir build --output-on-failure` (`TC-01`–`TC-27`).
+- [ ] Preparar casos de demostración técnica de algoritmos (rotaciones `LL`/`RR`/`LR`/`RL`, eliminación de raíz con 2 hijos, BFS/DFS y balanceo manual).
+
+#### Lenin Tipantiza (`bugfix/qa-interfaz`)
+- [ ] Ejecutar el protocolo manual `UI-01`–`UI-04` de [docs/TESTING_STRATEGY.md](TESTING_STRATEGY.md) (60 FPS, pan/zoom, animaciones, temas Oscuro/Claro, presets y mensajes en español).
+- [ ] Aplicar ajustes visuales finales y coordinar el guion de demostración en vivo para la **Ingeniera Mayra Alvarez**.
+
 - **Criterio de cierre (*Daily Gate 4 — Entrega*)**: repositorio `main` limpio, `27/27` pruebas pasando, binario compilando sin errores en Code::Blocks y demo validada por los 3 integrantes.
 
 ---
