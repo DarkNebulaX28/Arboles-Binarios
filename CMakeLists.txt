@@ -18,7 +18,6 @@ function(arboris_apply_warnings target_name)
     endif()
 endfunction()
 
-# Nucleo puro del dominio (sin dependencias graficas ni contenedores STL)
 add_library(arboris_core STATIC
     src/TreeCore/Nodes/BinaryNode.cpp
 )
@@ -27,7 +26,12 @@ target_include_directories(arboris_core PUBLIC
 )
 arboris_apply_warnings(arboris_core)
 
-# Ejecutable grafico (se habilita cuando exista src/App/main.cpp)
+add_library(arboris_layout STATIC
+    src/TreeLayout/TreeLayout.cpp
+)
+target_link_libraries(arboris_layout PUBLIC arboris_core)
+arboris_apply_warnings(arboris_layout)
+
 if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
     find_package(OpenGL REQUIRED)
 
@@ -82,9 +86,11 @@ if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
 
     add_executable(arboris
         src/App/main.cpp
+        src/Visualization/WindowManager.cpp
     )
     target_link_libraries(arboris PRIVATE
         arboris_core
+        arboris_layout
         arboris_imgui
         OpenGL::GL
     )
@@ -94,7 +100,6 @@ if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
     arboris_apply_warnings(arboris)
 endif()
 
-# Suite de pruebas unitarias (sin GUI)
 if(ARBORIS_BUILD_TESTS)
     enable_testing()
     include(GoogleTest)
