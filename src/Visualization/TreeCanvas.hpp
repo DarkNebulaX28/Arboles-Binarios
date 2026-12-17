@@ -11,16 +11,21 @@
 
 namespace arboris {
 
-/// Lienzo 2D interactivo en ImDrawList con pan, zoom al cursor e interpolacion easeOutCubic.
+/// Lienzo 2D interactivo en ImDrawList con curvas Bezier, puntos, pan, zoom e interpolacion.
 class TreeCanvas {
 public:
     void syncLayout(const BinaryNode* root, float speedMultiplier = 1.0f);
     void updateAnimation(float deltaSeconds);
 
     void centerView(const ImVec2& canvasSize);
+    void zoomIn(const ImVec2& canvasSize);
+    void zoomOut(const ImVec2& canvasSize);
+    int zoomPercent() const noexcept;
+
     void render(const BinarySearchTree& tree,
                 const AnimationController& animation,
                 const ThemeColors& colors,
+                const FontSet& fonts,
                 const ImVec2& canvasPos,
                 const ImVec2& canvasSize);
 
@@ -40,17 +45,18 @@ private:
     };
 
     bool findAnimatedPos(int key, float& outX, float& outY) const noexcept;
-    void drawGrid(ImDrawList* drawList,
-                  const ImVec2& origin,
-                  const ImVec2& size,
-                  ImU32 gridColor) const;
+    void zoomAroundCenter(float factor, const ImVec2& canvasSize);
+    void drawDotGrid(ImDrawList* drawList,
+                     const ImVec2& origin,
+                     const ImVec2& size,
+                     ImU32 dotColor) const;
 
-    TreeLayout layoutEngine_{68.0f, 88.0f};
+    TreeLayout layoutEngine_{74.0f, 94.0f};
     DynamicArray<FlatLayoutNode> targetNodes_;
     DynamicArray<AnimatedNodePos> animatedPositions_;
 
     float panX_ = 0.0f;
-    float panY_ = 70.0f;
+    float panY_ = 80.0f;
     float zoom_ = 1.0f;
     bool needsInitialCenter_ = true;
 

@@ -7,7 +7,7 @@ namespace arboris {
 
 namespace {
 
-constexpr float kBaseNodeRadius = 24.0f;
+constexpr float kBaseNodeRadius = 25.0f;
 constexpr float kBaseTransitionSeconds = 0.32f;
 
 float easeOutCubic(float t) noexcept {
@@ -26,7 +26,7 @@ void drawDashedCircle(ImDrawList* drawList,
                       float radius,
                       ImU32 color,
                       float thickness) {
-    constexpr int kSegments = 12;
+    constexpr int kSegments = 14;
     constexpr float kTwoPi = 6.2831853f;
     for (int i = 0; i < kSegments; i += 2) {
         const float a0 = (static_cast<float>(i) / static_cast<float>(kSegments)) * kTwoPi;
@@ -36,6 +36,22 @@ void drawDashedCircle(ImDrawList* drawList,
         drawList->PathArcTo(center, radius, a0, a1, 6);
         drawList->PathStroke(color, 0, thickness);
     }
+}
+
+void drawRotationArc(ImDrawList* drawList,
+                     const ImVec2& center,
+                     float radius,
+                     ImU32 color,
+                     bool clockwise) {
+    const float startAngle = clockwise ? -2.4f : -0.7f;
+    const float endAngle = clockwise ? -0.7f : -2.4f;
+    drawList->PathClear();
+    drawList->PathArcTo(center, radius, startAngle, endAngle, 14);
+    drawList->PathStroke(color, 0, 2.2f);
+
+    const float tipX = center.x + std::cos(endAngle) * radius;
+    const float tipY = center.y + std::sin(endAngle) * radius;
+    drawList->AddCircleFilled(ImVec2(tipX, tipY), 3.2f, color);
 }
 
 } // namespace
@@ -109,7 +125,7 @@ void TreeCanvas::updateAnimation(float deltaSeconds) {
 void TreeCanvas::centerView(const ImVec2& canvasSize) {
     if (targetNodes_.isEmpty()) {
         panX_ = canvasSize.x * 0.5f;
-        panY_ = 80.0f;
+        panY_ = 90.0f;
         zoom_ = 1.0f;
         needsInitialCenter_ = false;
         return;
@@ -134,10 +150,10 @@ void TreeCanvas::centerView(const ImVec2& canvasSize) {
         }
     }
 
-    const float treeWidth = (maxX - minX) + 140.0f;
-    const float treeHeight = (maxY - minY) + 160.0f;
-    const float fitX = (canvasSize.x > 60.0f) ? (canvasSize.x * 0.88f / treeWidth) : 1.0f;
-    const float fitY = (canvasSize.y > 60.0f) ? (canvasSize.y * 0.78f / treeHeight) : 1.0f;
+    const float treeWidth = (maxX - minX) + 160.0f;
+    const float treeHeight = (maxY - minY) + 190.0f;
+    const float fitX = (canvasSize.x > 80.0f) ? (canvasSize.x * 0.84f / treeWidth) : 1.0f;
+    const float fitY = (canvasSize.y > 80.0f) ? (canvasSize.y * 0.72f / treeHeight) : 1.0f;
     float fitZoom = (fitX < fitY) ? fitX : fitY;
     if (fitZoom > 1.15f) {
         fitZoom = 1.15f;
@@ -154,9 +170,22 @@ void TreeCanvas::centerView(const ImVec2& canvasSize) {
     needsInitialCenter_ = false;
 }
 
+void TreeCanvas::zoomIn(const ImVec2& canvasSize) {
+    zoomAroundCenter(1.15f, canvasSize);
+}
+
+void TreeCanvas::zoomOut(const ImVec2& canvasSize) {
+    zoomAroundCenter(0.87f, canvasSize);
+}
+
+int TreeCanvas::zoomPercent() const noexcept {
+    return static_cast<int>(std::round(zoom_ * 100.0f));
+}
+
 void TreeCanvas::render(const BinarySearchTree& tree,
                         const AnimationController& animation,
                         const ThemeColors& colors,
+                        const FontSet& fonts,
                         const ImVec2& canvasPos,
                         const ImVec2& canvasSize) {
     if (needsInitialCenter_ && canvasSize.x > 1.0f && canvasSize.y > 1.0f) {
@@ -168,7 +197,7 @@ void TreeCanvas::render(const BinarySearchTree& tree,
 
     drawList->AddRectFilled(canvasPos, canvasMax, colors.canvasBg);
     drawList->PushClipRect(canvasPos, canvasMax, true);
-    drawGrid(drawList, canvasPos, canvasSize, colors.canvasGrid);
+    drawDotGrid(drawList, canvasPos, canvasSize, colors.dotGridColor);
 
     ImGui::SetCursorScreenPos(canvasPos);
     ImGui::InvisibleButton("##ArborisCanvasArea",
@@ -202,14 +231,14 @@ void TreeCanvas::render(const BinarySearchTree& tree,
 
     const AnimationStep* activeStep = animation.currentStep();
     const float radius = kBaseNodeRadius * zoom_;
-    const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(ImGui::GetTime()) * 6.0f);
+    const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(ImGui::GetTime()) * 5.5f);
 
     auto toScreen = [&](float worldX, float worldY) -> ImVec2 {
         return ImVec2(canvasPos.x + panX_ + worldX * zoom_,
                       canvasPos.y + panY_ + worldY * zoom_);
     };
 
-    // 1. Dibujar aristas
+    // 1. Aristas con curvas Bezier cubicas suaves
     for (std::size_t i = 0; i < targetNodes_.size(); ++i) {
         const FlatLayoutNode& node = targetNodes_[i];
         if (!node.hasParent) {
@@ -226,6 +255,9 @@ void TreeCanvas::render(const BinarySearchTree& tree,
 
         const ImVec2 pScreen = toScreen(parentX, parentY);
         const ImVec2 cScreen = toScreen(childX, childY);
+        const float dy = (cScreen.y - pScreen.y) * 0.52f;
+        const ImVec2 cp1(pScreen.x, pScreen.y + dy);
+        const ImVec2 cp2(cScreen.x, cScreen.y - dy);
 
         ImU32 edgeColor = colors.edgeNormal;
         float edgeWidth = 2.0f * (zoom_ > 0.7f ? zoom_ : 0.7f);
@@ -236,13 +268,16 @@ void TreeCanvas::render(const BinarySearchTree& tree,
             edgeWidth = 3.5f;
         }
 
-        drawList->AddLine(pScreen, cScreen, edgeColor, edgeWidth);
+        drawList->AddBezierCubic(pScreen, cp1, cp2, cScreen, edgeColor, edgeWidth);
     }
 
-    // 2. Dibujar nodos y gestionar clic de seleccion
+    // 2. Nodos con sombra, estados semanticos y deteccion de hover/clic
     const bool clickedCanvas =
         isHovered && ImGui::IsMouseReleased(ImGuiMouseButton_Left) &&
         !ImGui::IsMouseDragging(ImGuiMouseButton_Left, 3.0f);
+
+    bool hasHoveredNode = false;
+    FlatLayoutNode hoveredNodeInfo{};
 
     for (std::size_t i = 0; i < targetNodes_.size(); ++i) {
         const FlatLayoutNode& node = targetNodes_[i];
@@ -251,10 +286,13 @@ void TreeCanvas::render(const BinarySearchTree& tree,
         findAnimatedPos(node.key, worldX, worldY);
         const ImVec2 center = toScreen(worldX, worldY);
 
-        if (clickedCanvas) {
-            const float dx = io.MousePos.x - center.x;
-            const float dy = io.MousePos.y - center.y;
-            if ((dx * dx + dy * dy) <= (radius * radius)) {
+        const float dx = io.MousePos.x - center.x;
+        const float dy = io.MousePos.y - center.y;
+        const bool nodeHovered = isHovered && ((dx * dx + dy * dy) <= (radius * radius));
+        if (nodeHovered) {
+            hasHoveredNode = true;
+            hoveredNodeInfo = node;
+            if (clickedCanvas) {
                 hasSelectedKey_ = true;
                 selectedKey_ = node.key;
             }
@@ -262,10 +300,12 @@ void TreeCanvas::render(const BinarySearchTree& tree,
 
         ImU32 fillColor = colors.nodeFill;
         ImU32 borderColor = colors.nodeBorder;
-        float borderThickness = 2.5f;
+        float borderThickness = 2.4f;
         bool doubleRing = false;
         bool dashedRing = false;
         bool pulseRing = false;
+        bool rotationArc = false;
+        bool rotationClockwise = true;
 
         const bool imbalancedInBst =
             (tree.mode() == TreeMode::StandardBST) &&
@@ -305,11 +345,18 @@ void TreeCanvas::render(const BinarySearchTree& tree,
                 borderThickness = 3.5f;
                 break;
             case StepKind::RotateLL:
-            case StepKind::RotateRR:
             case StepKind::RotateLR:
+                borderColor = colors.statePivot;
+                doubleRing = true;
+                rotationArc = true;
+                rotationClockwise = true;
+                break;
+            case StepKind::RotateRR:
             case StepKind::RotateRL:
                 borderColor = colors.statePivot;
                 doubleRing = true;
+                rotationArc = true;
+                rotationClockwise = false;
                 break;
             case StepKind::ReportImbalance:
                 borderColor = colors.stateImbalanced;
@@ -323,8 +370,15 @@ void TreeCanvas::render(const BinarySearchTree& tree,
             }
         }
 
+        // Sombra suave debajo del nodo
+        drawList->AddCircleFilled(
+            ImVec2(center.x, center.y + 3.0f * zoom_), radius + 1.0f, colors.shadowColor, 32);
+
+        if (nodeHovered) {
+            drawList->AddCircle(center, radius + 4.5f, colors.accentPrimary, 32, 1.8f);
+        }
         if (hasSelectedKey_ && selectedKey_ == node.key) {
-            drawList->AddCircle(center, radius + 6.5f, colors.accentPrimary, 32, 2.0f);
+            drawList->AddCircle(center, radius + 7.0f, colors.accentPrimary, 32, 2.2f);
         }
 
         drawList->AddCircleFilled(center, radius, fillColor, 32);
@@ -341,7 +395,14 @@ void TreeCanvas::render(const BinarySearchTree& tree,
             drawList->AddCircle(
                 center, radius + 3.0f + pulse * 4.5f, borderColor, 32, 1.8f);
         }
+        if (rotationArc) {
+            drawRotationArc(drawList, center, radius + 10.0f, borderColor, rotationClockwise);
+        }
 
+        // Clave centrada en negrita
+        if (fonts.bold != nullptr) {
+            ImGui::PushFont(fonts.bold);
+        }
         char keyText[32];
         std::snprintf(keyText, sizeof(keyText), "%d", node.key);
         const ImVec2 keySize = ImGui::CalcTextSize(keyText);
@@ -349,29 +410,48 @@ void TreeCanvas::render(const BinarySearchTree& tree,
             ImVec2(center.x - keySize.x * 0.5f, center.y - keySize.y * 0.5f),
             colors.textPrimary,
             keyText);
+        if (fonts.bold != nullptr) {
+            ImGui::PopFont();
+        }
 
-        if (zoom_ >= 0.55f) {
+        // Pildora compacta h | FE debajo del nodo
+        if (zoom_ >= 0.58f) {
+            if (fonts.small != nullptr) {
+                ImGui::PushFont(fonts.small);
+            }
             char metaText[48];
             std::snprintf(metaText,
                           sizeof(metaText),
-                          "h:%d | FE:%d",
+                          "h:%d  FE:%d",
                           node.height,
                           node.balanceFactorValue);
             const ImVec2 metaSize = ImGui::CalcTextSize(metaText);
+            const float pillW = metaSize.x + 12.0f;
+            const float pillH = metaSize.y + 4.0f;
+            const ImVec2 pillMin(center.x - pillW * 0.5f, center.y + radius + 5.0f);
+            const ImVec2 pillMax(pillMin.x + pillW, pillMin.y + pillH);
+            drawList->AddRectFilled(pillMin, pillMax, colors.hudBg, 6.0f);
+            drawList->AddRect(pillMin,
+                              pillMax,
+                              imbalancedInBst ? colors.stateImbalanced : colors.borderSubtle,
+                              6.0f,
+                              0,
+                              1.0f);
             drawList->AddText(
-                ImVec2(center.x - metaSize.x * 0.5f, center.y + radius + 4.0f),
+                ImVec2(pillMin.x + 6.0f, pillMin.y + 2.0f),
                 imbalancedInBst ? colors.stateImbalanced : colors.textSecondary,
                 metaText);
+            if (fonts.small != nullptr) {
+                ImGui::PopFont();
+            }
         }
     }
 
-    if (targetNodes_.isEmpty()) {
-        const char* emptyMsg = "Árbol vacío. Inserta valores o carga un preset desde el panel.";
-        const ImVec2 msgSize = ImGui::CalcTextSize(emptyMsg);
-        drawList->AddText(ImVec2(canvasPos.x + (canvasSize.x - msgSize.x) * 0.5f,
-                                 canvasPos.y + (canvasSize.y - msgSize.y) * 0.5f),
-                          colors.textSecondary,
-                          emptyMsg);
+    if (hasHoveredNode) {
+        ImGui::SetTooltip("Nodo %d  |  Altura: %d  |  FE: %d\nClic para inspeccionar",
+                          hoveredNodeInfo.key,
+                          hoveredNodeInfo.height,
+                          hoveredNodeInfo.balanceFactorValue);
     }
 
     drawList->PopClipRect();
@@ -400,11 +480,27 @@ bool TreeCanvas::findAnimatedPos(int key, float& outX, float& outY) const noexce
     return false;
 }
 
-void TreeCanvas::drawGrid(ImDrawList* drawList,
-                          const ImVec2& origin,
-                          const ImVec2& size,
-                          ImU32 gridColor) const {
-    const float step = 36.0f * zoom_;
+void TreeCanvas::zoomAroundCenter(float factor, const ImVec2& canvasSize) {
+    const float oldZoom = zoom_;
+    zoom_ *= factor;
+    if (zoom_ < 0.25f) {
+        zoom_ = 0.25f;
+    } else if (zoom_ > 3.0f) {
+        zoom_ = 3.0f;
+    }
+    const float cx = canvasSize.x * 0.5f;
+    const float cy = canvasSize.y * 0.5f;
+    const float worldX = (cx - panX_) / oldZoom;
+    const float worldY = (cy - panY_) / oldZoom;
+    panX_ = cx - worldX * zoom_;
+    panY_ = cy - worldY * zoom_;
+}
+
+void TreeCanvas::drawDotGrid(ImDrawList* drawList,
+                             const ImVec2& origin,
+                             const ImVec2& size,
+                             ImU32 dotColor) const {
+    const float step = 28.0f * zoom_;
     if (step < 12.0f) {
         return;
     }
@@ -418,11 +514,11 @@ void TreeCanvas::drawGrid(ImDrawList* drawList,
         offsetY += step;
     }
 
+    const float dotRadius = (zoom_ > 0.8f) ? 1.4f : 1.0f;
     for (float x = origin.x + offsetX; x < origin.x + size.x; x += step) {
-        drawList->AddLine(ImVec2(x, origin.y), ImVec2(x, origin.y + size.y), gridColor, 1.0f);
-    }
-    for (float y = origin.y + offsetY; y < origin.y + size.y; y += step) {
-        drawList->AddLine(ImVec2(origin.x, y), ImVec2(origin.x + size.x, y), gridColor, 1.0f);
+        for (float y = origin.y + offsetY; y < origin.y + size.y; y += step) {
+            drawList->AddCircleFilled(ImVec2(x, y), dotRadius, dotColor);
+        }
     }
 }
 

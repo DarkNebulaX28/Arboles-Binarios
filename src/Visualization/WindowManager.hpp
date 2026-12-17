@@ -36,9 +36,13 @@ public:
 private:
     void update();
     void renderUI();
+    void handleKeyboardShortcuts(const ImVec2& canvasSize);
 
     void renderTopBar(float width, float height, const ImVec2& pos);
-    void renderOperationsPanel(float width, float height, const ImVec2& pos, const ImVec2& canvasSize);
+    void renderOperationsPanel(float width,
+                               float height,
+                               const ImVec2& pos,
+                               const ImVec2& canvasSize);
     void renderCanvasZone(float width, float height, const ImVec2& pos);
     void renderPlayerBar(float width, float height, const ImVec2& pos);
     void renderModals(const ImVec2& canvasSize);

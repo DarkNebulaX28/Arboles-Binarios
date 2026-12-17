@@ -4,6 +4,7 @@
 #include "Persistence/FileTreeRepository.hpp"
 #include "TreeCore/GraphSearch/GraphSearch.hpp"
 #include "TreeCore/Traversals/TreeTraversals.hpp"
+#include "Visualization/UiComponents.hpp"
 
 #include <GLFW/glfw3.h>
 #include "imgui.h"
@@ -159,7 +160,7 @@ void WindowManager::update() {
     if (theme_ == ThemeKind::Light) {
         glClearColor(0.95f, 0.96f, 0.98f, 1.0f);
     } else {
-        glClearColor(0.04f, 0.06f, 0.10f, 1.0f);
+        glClearColor(0.06f, 0.09f, 0.16f, 1.0f);
     }
     glClear(GL_COLOR_BUFFER_BIT);
 }
@@ -176,14 +177,16 @@ void WindowManager::renderUI() {
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     const ImVec2 workPos = viewport->WorkPos;
     const ImVec2 workSize = viewport->WorkSize;
-    constexpr float kTopBarH = 48.0f;
-    constexpr float kBottomBarH = 98.0f;
-    constexpr float kLeftPanelW = 305.0f;
-    const float middleH = (workSize.y - kTopBarH - kBottomBarH > 120.0f)
+    constexpr float kTopBarH = 54.0f;
+    constexpr float kBottomBarH = 96.0f;
+    constexpr float kLeftPanelW = 324.0f;
+    const float middleH = (workSize.y - kTopBarH - kBottomBarH > 140.0f)
                               ? (workSize.y - kTopBarH - kBottomBarH)
-                              : 120.0f;
-    const float canvasW = (workSize.x - kLeftPanelW > 200.0f) ? (workSize.x - kLeftPanelW) : 200.0f;
+                              : 140.0f;
+    const float canvasW = (workSize.x - kLeftPanelW > 240.0f) ? (workSize.x - kLeftPanelW) : 240.0f;
     lastCanvasSize_ = ImVec2(canvasW, middleH);
+
+    handleKeyboardShortcuts(lastCanvasSize_);
 
     renderTopBar(workSize.x, kTopBarH, workPos);
     renderOperationsPanel(
@@ -196,41 +199,89 @@ void WindowManager::renderUI() {
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
+void WindowManager::handleKeyboardShortcuts(const ImVec2& canvasSize) {
+    if (ImGui::GetIO().WantTextInput || openTwoChildModal_ || openAvlConfirmModal_ ||
+        openHelpModal_) {
+        return;
+    }
+
+    if (ImGui::IsKeyPressed(ImGuiKey_Space, false)) {
+        animation_.togglePlayPause();
+    } else if (ImGui::IsKeyPressed(ImGuiKey_LeftArrow, true)) {
+        animation_.stepBackward();
+    } else if (ImGui::IsKeyPressed(ImGuiKey_RightArrow, true)) {
+        animation_.stepForward();
+    } else if (ImGui::IsKeyPressed(ImGuiKey_F, false) || ImGui::IsKeyPressed(ImGuiKey_0, false)) {
+        canvas_.centerView(canvasSize);
+    } else if (ImGui::IsKeyPressed(ImGuiKey_Delete, false) && canvas_.hasSelectedKey()) {
+        handleRemoveRequest(canvas_.selectedKey());
+    }
+}
+
 void WindowManager::renderTopBar(float width, float height, const ImVec2& pos) {
+    const ThemeColors colors = getThemeColors(theme_);
     const ImGuiWindowFlags fixedFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
                                         ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse |
                                         ImGuiWindowFlags_NoScrollbar;
     ImGui::SetNextWindowPos(pos);
     ImGui::SetNextWindowSize(ImVec2(width, height));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14.0f, 10.0f));
     ImGui::Begin("##TopBar", nullptr, fixedFlags);
+    ImGui::PopStyleVar();
 
+    // Marca con isotipo vectorial
+    const ImVec2 iconPos = ImGui::GetCursorScreenPos();
+    drawBrandIcon(ImGui::GetWindowDrawList(),
+                  ImVec2(iconPos.x, iconPos.y + 3.0f),
+                  26.0f,
+                  colors.accentPrimary,
+                  colors.nodeFill);
+    ImGui::Dummy(ImVec2(30.0f, 26.0f));
+    ImGui::SameLine(0.0f, 8.0f);
+
+    if (fonts_.bold != nullptr) {
+        ImGui::PushFont(fonts_.bold);
+    }
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Arboris");
-    ImGui::SameLine(0.0f, 18.0f);
-    ImGui::TextDisabled("|");
-    ImGui::SameLine(0.0f, 12.0f);
-
-    int modeIdx = (tree_.mode() == TreeMode::AutoAVL) ? 1 : 0;
-    if (ImGui::RadioButton("AVL (Automático)", &modeIdx, 1)) {
-        if (!tree_.metrics().isBalanced) {
-            openAvlConfirmModal_ = true;
-        } else {
-            tree_.setMode(TreeMode::AutoAVL);
-            setStatus("Modo AVL automático activado.", false);
-        }
+    ImGui::TextUnformatted("Arboris");
+    if (fonts_.bold != nullptr) {
+        ImGui::PopFont();
     }
-    ImGui::SameLine();
-    if (ImGui::RadioButton("ABB (Manual)", &modeIdx, 0)) {
-        tree_.setMode(TreeMode::StandardBST);
-        setStatus("Modo cambiado a ABB estándar (sin rotaciones automáticas).", false);
-    }
+    ImGui::SameLine(0.0f, 8.0f);
+    ImGui::TextDisabled("ABB / AVL");
 
     ImGui::SameLine(0.0f, 20.0f);
-    ImGui::SetNextItemWidth(250.0f);
+
+    // Selector segmentado de modo
+    const bool isAutoAvl = (tree_.mode() == TreeMode::AutoAVL);
+    if (styledButton("AVL Automático",
+                     isAutoAvl ? ButtonVariant::Primary : ButtonVariant::Secondary,
+                     colors)) {
+        if (!isAutoAvl) {
+            if (!tree_.metrics().isBalanced) {
+                openAvlConfirmModal_ = true;
+            } else {
+                tree_.setMode(TreeMode::AutoAVL);
+                setStatus("Modo AVL automático activado.", false);
+            }
+        }
+    }
+    ImGui::SameLine(0.0f, 4.0f);
+    if (styledButton("ABB Manual",
+                     !isAutoAvl ? ButtonVariant::Primary : ButtonVariant::Secondary,
+                     colors)) {
+        if (isAutoAvl) {
+            tree_.setMode(TreeMode::StandardBST);
+            setStatus("Modo cambiado a ABB manual (sin rotaciones automáticas).", false);
+        }
+    }
+
+    ImGui::SameLine(0.0f, 18.0f);
+    ImGui::SetNextItemWidth(260.0f);
     const char* previewName =
         (!presets_.isEmpty() && selectedPresetIndex_ < static_cast<int>(presets_.size()))
             ? presets_[static_cast<std::size_t>(selectedPresetIndex_)].name.c_str()
-            : "Presets";
+            : "Ejemplos académicos";
     if (ImGui::BeginCombo("##PresetsCombo", previewName)) {
         for (std::size_t i = 0; i < presets_.size(); ++i) {
             const bool isSelected = (static_cast<int>(i) == selectedPresetIndex_);
@@ -239,7 +290,10 @@ void WindowManager::renderTopBar(float width, float height, const ImVec2& pos) {
                 SavedTreeData data;
                 data.mode = presets_[i].recommendedMode;
                 data.keys = presets_[i].keys;
-                loadTreeData(data, "Preset cargado: " + presets_[i].name);
+                loadTreeData(data, "Ejemplo cargado: " + presets_[i].name);
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("%s", presets_[i].description.c_str());
             }
             if (isSelected) {
                 ImGui::SetItemDefaultFocus();
@@ -248,15 +302,24 @@ void WindowManager::renderTopBar(float width, float height, const ImVec2& pos) {
         ImGui::EndCombo();
     }
 
-    ImGui::SameLine(0.0f, 16.0f);
+    // Acciones a la derecha
+    const float rightControlsW = 215.0f;
+    const float targetRightX = pos.x + width - rightControlsW - 14.0f;
+    if (targetRightX > ImGui::GetCursorScreenPos().x + 20.0f) {
+        ImGui::SameLine();
+        ImGui::SetCursorScreenPos(ImVec2(targetRightX, ImGui::GetCursorScreenPos().y));
+    } else {
+        ImGui::SameLine(0.0f, 12.0f);
+    }
+
     const char* themeLabel = (theme_ == ThemeKind::Dark) ? "Tema: Oscuro" : "Tema: Claro";
-    if (ImGui::Button(themeLabel)) {
+    if (styledButton(themeLabel, ButtonVariant::Secondary, colors, ImVec2(122.0f, 0.0f))) {
         theme_ = (theme_ == ThemeKind::Dark) ? ThemeKind::Light : ThemeKind::Dark;
         applyImGuiTheme(theme_);
     }
 
-    ImGui::SameLine();
-    if (ImGui::Button("Ayuda")) {
+    ImGui::SameLine(0.0f, 8.0f);
+    if (styledButton("? Ayuda", ButtonVariant::Ghost, colors, ImVec2(82.0f, 0.0f))) {
         openHelpModal_ = true;
     }
 
@@ -267,243 +330,260 @@ void WindowManager::renderOperationsPanel(float width,
                                           float height,
                                           const ImVec2& pos,
                                           const ImVec2& canvasSize) {
+    const ThemeColors colors = getThemeColors(theme_);
     const ImGuiWindowFlags fixedFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
                                         ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse;
     ImGui::SetNextWindowPos(pos);
     ImGui::SetNextWindowSize(ImVec2(width, height));
     ImGui::Begin("##OperationsPanel", nullptr, fixedFlags);
 
-    ImGui::Text("OPERACIONES");
-    ImGui::Separator();
-    ImGui::SetNextItemWidth(-1.0f);
-    const bool pressedEnter = ImGui::InputTextWithHint("##InsertInput",
-                                                       "Ej: 50 o 50, 25, 75",
-                                                       inputBuffer_,
-                                                       sizeof(inputBuffer_),
-                                                       ImGuiInputTextFlags_EnterReturnsTrue);
-    if (ImGui::Button("Insertar", ImVec2(138.0f, 0.0f)) || pressedEnter) {
-        handleInsertInput();
-    }
-    ImGui::SameLine();
-    if (ImGui::Button("Eliminar", ImVec2(138.0f, 0.0f))) {
-        const OperationResult<int> parsed = parseSingleInteger(inputBuffer_);
-        if (!parsed.ok) {
-            setStatus(parsed.errorMessage, true);
-        } else {
-            handleRemoveRequest(parsed.value);
+    // 1. Tarjeta de Nodos (Insertar / Eliminar)
+    if (beginSectionCard("##CardNodes", "Nodos", colors, fonts_)) {
+        ImGui::SetNextItemWidth(-1.0f);
+        const bool pressedEnter = ImGui::InputTextWithHint("##InsertInput",
+                                                           "Ej: 50 o 50, 25, 75",
+                                                           inputBuffer_,
+                                                           sizeof(inputBuffer_),
+                                                           ImGuiInputTextFlags_EnterReturnsTrue);
+        const float halfW = (ImGui::GetContentRegionAvail().x - 8.0f) * 0.5f;
+        if (styledButton("+ Insertar", ButtonVariant::Primary, colors, ImVec2(halfW, 0.0f)) ||
+            pressedEnter) {
+            handleInsertInput();
+        }
+        ImGui::SameLine();
+        if (styledButton("Eliminar", ButtonVariant::Danger, colors, ImVec2(halfW, 0.0f))) {
+            const OperationResult<int> parsed = parseSingleInteger(inputBuffer_);
+            if (!parsed.ok) {
+                setStatus(parsed.errorMessage, true);
+            } else {
+                handleRemoveRequest(parsed.value);
+            }
         }
     }
-
-    if (canvas_.hasSelectedKey()) {
-        char removeSelLabel[64];
-        std::snprintf(
-            removeSelLabel, sizeof(removeSelLabel), "Eliminar seleccionado (%d)", canvas_.selectedKey());
-        if (ImGui::Button(removeSelLabel, ImVec2(-1.0f, 0.0f))) {
-            handleRemoveRequest(canvas_.selectedKey());
-        }
-    }
+    endSectionCard();
 
     ImGui::Spacing();
-    ImGui::Text("BÚSQUEDA (BINARIA / BFS / DFS)");
-    ImGui::Separator();
-    ImGui::SetNextItemWidth(-1.0f);
-    ImGui::InputTextWithHint(
-        "##SearchInput", "Clave (o vacío en BFS/DFS)", searchBuffer_, sizeof(searchBuffer_));
 
-    if (ImGui::Button("Binaria (ABB)", ImVec2(-1.0f, 0.0f))) {
-        const OperationResult<int> parsed = parseSingleInteger(searchBuffer_);
-        if (!parsed.ok) {
-            setStatus(parsed.errorMessage, true);
-        } else {
-            const OperationResult<SearchOutcome> res = tree_.searchBinary(parsed.value);
-            if (!res.ok) {
-                setStatus(res.errorMessage, true);
+    // 2. Tarjeta de Busquedas (Binaria, BFS, DFS)
+    if (beginSectionCard("##CardSearch", "Búsquedas", colors, fonts_)) {
+        ImGui::SetNextItemWidth(-1.0f);
+        ImGui::InputTextWithHint(
+            "##SearchInput", "Clave (vacío = recorrer todo)", searchBuffer_, sizeof(searchBuffer_));
+
+        if (styledButton("Binaria (ABB)", ButtonVariant::Secondary, colors, ImVec2(-1.0f, 0.0f))) {
+            const OperationResult<int> parsed = parseSingleInteger(searchBuffer_);
+            if (!parsed.ok) {
+                setStatus(parsed.errorMessage, true);
             } else {
-                animation_.loadTrace("Búsqueda Binaria", res.trace, true);
-                logDebugTrace("Búsqueda Binaria", res.trace);
-                if (res.value.found) {
-                    setStatus("Búsqueda Binaria: valor " + std::to_string(parsed.value) +
-                                  " encontrado en " + std::to_string(res.value.comparisons) +
-                                  " comparaciones.",
-                              false);
-                } else {
+                const OperationResult<SearchOutcome> res = tree_.searchBinary(parsed.value);
+                if (!res.ok) {
                     setStatus(res.errorMessage, true);
+                } else {
+                    animation_.loadTrace("Búsqueda Binaria", res.trace, true);
+                    logDebugTrace("Búsqueda Binaria", res.trace);
+                    if (res.value.found) {
+                        setStatus("Búsqueda Binaria: valor " + std::to_string(parsed.value) +
+                                      " encontrado en " + std::to_string(res.value.comparisons) +
+                                      " comparaciones.",
+                                  false);
+                    } else {
+                        setStatus(res.errorMessage, true);
+                    }
+                }
+            }
+        }
+
+        const float halfW = (ImGui::GetContentRegionAvail().x - 8.0f) * 0.5f;
+        if (styledButton("Anchura (BFS)", ButtonVariant::Secondary, colors, ImVec2(halfW, 0.0f))) {
+            const bool hasText = (searchBuffer_[0] != '\0');
+            bool hasTarget = false;
+            int target = 0;
+            bool valid = true;
+            if (hasText) {
+                const OperationResult<int> parsed = parseSingleInteger(searchBuffer_);
+                if (!parsed.ok) {
+                    setStatus(parsed.errorMessage, true);
+                    valid = false;
+                } else {
+                    hasTarget = true;
+                    target = parsed.value;
+                }
+            }
+            if (valid) {
+                const OperationResult<SearchOutcome> res =
+                    breadthFirstSearch(tree_.root(), hasTarget, target);
+                if (!res.ok) {
+                    setStatus(res.errorMessage, true);
+                } else {
+                    animation_.loadTrace("Búsqueda por Anchura (BFS)", res.trace, true);
+                    logDebugTrace("BFS", res.trace);
+                    if (hasTarget && !res.value.found) {
+                        setStatus(res.errorMessage, true);
+                    } else {
+                        setStatus("BFS ejecutado (" +
+                                      std::to_string(res.value.visitedOrder.size()) +
+                                      " nodos visitados).",
+                                  false);
+                    }
+                }
+            }
+        }
+        ImGui::SameLine();
+        if (styledButton(
+                "Profundidad (DFS)", ButtonVariant::Secondary, colors, ImVec2(halfW, 0.0f))) {
+            const bool hasText = (searchBuffer_[0] != '\0');
+            bool hasTarget = false;
+            int target = 0;
+            bool valid = true;
+            if (hasText) {
+                const OperationResult<int> parsed = parseSingleInteger(searchBuffer_);
+                if (!parsed.ok) {
+                    setStatus(parsed.errorMessage, true);
+                    valid = false;
+                } else {
+                    hasTarget = true;
+                    target = parsed.value;
+                }
+            }
+            if (valid) {
+                const OperationResult<SearchOutcome> res =
+                    depthFirstSearch(tree_.root(), hasTarget, target);
+                if (!res.ok) {
+                    setStatus(res.errorMessage, true);
+                } else {
+                    animation_.loadTrace("Búsqueda por Profundidad (DFS)", res.trace, true);
+                    logDebugTrace("DFS", res.trace);
+                    if (hasTarget && !res.value.found) {
+                        setStatus(res.errorMessage, true);
+                    } else {
+                        setStatus("DFS ejecutado (" +
+                                      std::to_string(res.value.visitedOrder.size()) +
+                                      " nodos visitados).",
+                                  false);
+                    }
                 }
             }
         }
     }
+    endSectionCard();
 
-    if (ImGui::Button("Anchura (BFS)", ImVec2(138.0f, 0.0f))) {
-        const bool hasText = (searchBuffer_[0] != '\0');
-        bool hasTarget = false;
-        int target = 0;
-        if (hasText) {
-            const OperationResult<int> parsed = parseSingleInteger(searchBuffer_);
-            if (!parsed.ok) {
-                setStatus(parsed.errorMessage, true);
-                ImGui::End();
-                return;
-            }
-            hasTarget = true;
-            target = parsed.value;
-        }
-        const OperationResult<SearchOutcome> res =
-            breadthFirstSearch(tree_.root(), hasTarget, target);
-        if (!res.ok) {
-            setStatus(res.errorMessage, true);
-        } else {
-            animation_.loadTrace("Búsqueda por Anchura (BFS)", res.trace, true);
-            logDebugTrace("BFS", res.trace);
-            if (hasTarget && !res.value.found) {
+    ImGui::Spacing();
+
+    // 3. Tarjeta de Recorridos sistematicos
+    if (beginSectionCard("##CardTraversals", "Recorridos", colors, fonts_)) {
+        const float thirdW = (ImGui::GetContentRegionAvail().x - 16.0f) / 3.0f;
+        if (styledButton("Pre-orden", ButtonVariant::Secondary, colors, ImVec2(thirdW, 0.0f))) {
+            const OperationResult<DynamicArray<int>> res = traversePreOrder(tree_.root());
+            if (!res.ok) {
                 setStatus(res.errorMessage, true);
             } else {
-                setStatus("BFS ejecutado (" + std::to_string(res.value.visitedOrder.size()) +
-                              " nodos visitados).",
-                          false);
+                animation_.loadTrace("Recorrido Pre-orden", res.trace, true);
+                setStatus("Pre-orden: " + formatIntArray(res.value), false);
             }
         }
-    }
-    ImGui::SameLine();
-    if (ImGui::Button("Profundidad (DFS)", ImVec2(138.0f, 0.0f))) {
-        const bool hasText = (searchBuffer_[0] != '\0');
-        bool hasTarget = false;
-        int target = 0;
-        if (hasText) {
-            const OperationResult<int> parsed = parseSingleInteger(searchBuffer_);
-            if (!parsed.ok) {
-                setStatus(parsed.errorMessage, true);
-                ImGui::End();
-                return;
-            }
-            hasTarget = true;
-            target = parsed.value;
-        }
-        const OperationResult<SearchOutcome> res =
-            depthFirstSearch(tree_.root(), hasTarget, target);
-        if (!res.ok) {
-            setStatus(res.errorMessage, true);
-        } else {
-            animation_.loadTrace("Búsqueda por Profundidad (DFS)", res.trace, true);
-            logDebugTrace("DFS", res.trace);
-            if (hasTarget && !res.value.found) {
+        ImGui::SameLine();
+        if (styledButton("In-orden", ButtonVariant::Secondary, colors, ImVec2(thirdW, 0.0f))) {
+            const OperationResult<DynamicArray<int>> res = traverseInOrder(tree_.root());
+            if (!res.ok) {
                 setStatus(res.errorMessage, true);
             } else {
-                setStatus("DFS ejecutado (" + std::to_string(res.value.visitedOrder.size()) +
-                              " nodos visitados).",
-                          false);
+                animation_.loadTrace("Recorrido In-orden", res.trace, true);
+                setStatus("In-orden: " + formatIntArray(res.value), false);
+            }
+        }
+        ImGui::SameLine();
+        if (styledButton("Post-orden", ButtonVariant::Secondary, colors, ImVec2(thirdW, 0.0f))) {
+            const OperationResult<DynamicArray<int>> res = traversePostOrder(tree_.root());
+            if (!res.ok) {
+                setStatus(res.errorMessage, true);
+            } else {
+                animation_.loadTrace("Recorrido Post-orden", res.trace, true);
+                setStatus("Post-orden: " + formatIntArray(res.value), false);
+            }
+        }
+    }
+    endSectionCard();
+
+    ImGui::Spacing();
+
+    // 4. Tarjeta de Balanceo y generador rapido
+    if (beginSectionCard("##CardUtilities", "Balanceo y generador", colors, fonts_)) {
+        const bool isAutoAvl = (tree_.mode() == TreeMode::AutoAVL);
+        if (isAutoAvl) {
+            drawStatusPill("Balanceo automático AVL: ACTIVO", colors.stateFound, colors, fonts_);
+        } else {
+            if (styledButton(
+                    "Balancear árbol ahora", ButtonVariant::Success, colors, ImVec2(-1.0f, 0.0f))) {
+                const OperationResult<bool> res = tree_.balanceManually();
+                animation_.loadTrace("Balanceo manual O(n)", res.trace, true);
+                canvas_.syncLayout(tree_.root(), animation_.speed());
+                canvas_.centerView(canvasSize);
+                setStatus("Árbol balanceado manualmente en O(n).", false);
+            }
+        }
+
+        ImGui::SetNextItemWidth(105.0f);
+        ImGui::SliderInt("##RandomCount", &randomCount_, 1, 50, "N=%d");
+        ImGui::SameLine();
+        if (styledButton("Generar aleatorio", ButtonVariant::Secondary, colors, ImVec2(-1.0f, 0.0f))) {
+            const DynamicArray<int> keys =
+                generateUniqueRandomKeys(static_cast<std::size_t>(randomCount_), 1, 999);
+            SavedTreeData data;
+            data.mode = tree_.mode();
+            data.keys = keys;
+            loadTreeData(data,
+                         "Árbol aleatorio generado con " + std::to_string(keys.size()) + " nodos.");
+        }
+
+        if (styledButton("Limpiar lienzo", ButtonVariant::Danger, colors, ImVec2(-1.0f, 0.0f))) {
+            tree_.clear();
+            animation_.clear();
+            canvas_.clearSelection();
+            canvas_.syncLayout(tree_.root(), animation_.speed());
+            setStatus("Árbol limpiado.", false);
+        }
+    }
+    endSectionCard();
+
+    ImGui::Spacing();
+
+    // 5. Seccion colapsable de archivo .arboris
+    if (ImGui::CollapsingHeader("Archivo (.arboris)")) {
+        ImGui::SetNextItemWidth(-1.0f);
+        ImGui::InputTextWithHint(
+            "##FilePath", "Archivo .arboris", filePathBuffer_, sizeof(filePathBuffer_));
+        const float halfW = (ImGui::GetContentRegionAvail().x - 8.0f) * 0.5f;
+        if (styledButton("Guardar", ButtonVariant::Secondary, colors, ImVec2(halfW, 0.0f))) {
+            FileTreeRepository repo;
+            const SavedTreeData data = FileTreeRepository::extractFromTree(tree_);
+            const OperationResult<bool> res = repo.save(filePathBuffer_, data);
+            if (!res.ok) {
+                setStatus(res.errorMessage, true);
+            } else {
+                setStatus("Árbol guardado en '" + std::string(filePathBuffer_) + "'.", false);
+            }
+        }
+        ImGui::SameLine();
+        if (styledButton("Cargar", ButtonVariant::Secondary, colors, ImVec2(halfW, 0.0f))) {
+            FileTreeRepository repo;
+            const OperationResult<SavedTreeData> res = repo.load(filePathBuffer_);
+            if (!res.ok) {
+                setStatus(res.errorMessage, true);
+            } else {
+                loadTreeData(res.value,
+                             "Árbol cargado desde '" + std::string(filePathBuffer_) + "'.");
             }
         }
     }
 
     ImGui::Spacing();
-    ImGui::Text("RECORRIDOS");
-    ImGui::Separator();
-    if (ImGui::Button("Pre-orden", ImVec2(90.0f, 0.0f))) {
-        const OperationResult<DynamicArray<int>> res = traversePreOrder(tree_.root());
-        if (!res.ok) {
-            setStatus(res.errorMessage, true);
-        } else {
-            animation_.loadTrace("Recorrido Pre-orden", res.trace, true);
-            setStatus("Pre-orden: " + formatIntArray(res.value), false);
-        }
-    }
-    ImGui::SameLine();
-    if (ImGui::Button("In-orden", ImVec2(90.0f, 0.0f))) {
-        const OperationResult<DynamicArray<int>> res = traverseInOrder(tree_.root());
-        if (!res.ok) {
-            setStatus(res.errorMessage, true);
-        } else {
-            animation_.loadTrace("Recorrido In-orden", res.trace, true);
-            setStatus("In-orden: " + formatIntArray(res.value), false);
-        }
-    }
-    ImGui::SameLine();
-    if (ImGui::Button("Post-orden", ImVec2(90.0f, 0.0f))) {
-        const OperationResult<DynamicArray<int>> res = traversePostOrder(tree_.root());
-        if (!res.ok) {
-            setStatus(res.errorMessage, true);
-        } else {
-            animation_.loadTrace("Recorrido Post-orden", res.trace, true);
-            setStatus("Post-orden: " + formatIntArray(res.value), false);
-        }
-    }
-
-    ImGui::Spacing();
-    ImGui::Text("BALANCEO Y UTILIDADES");
-    ImGui::Separator();
-    const bool isAutoAvl = (tree_.mode() == TreeMode::AutoAVL);
-    if (isAutoAvl) {
-        ImGui::TextColored(ImVec4(0.06f, 0.73f, 0.51f, 1.0f),
-                           "Balanceo automático AVL: ACTIVO");
-    }
-    ImGui::BeginDisabled(isAutoAvl);
-    if (ImGui::Button("Balancear árbol", ImVec2(-1.0f, 0.0f))) {
-        const OperationResult<bool> res = tree_.balanceManually();
-        animation_.loadTrace("Balanceo manual O(n)", res.trace, true);
-        canvas_.syncLayout(tree_.root(), animation_.speed());
-        canvas_.centerView(canvasSize);
-        setStatus("Árbol balanceado manualmente en O(n).", false);
-    }
-    ImGui::EndDisabled();
-
-    ImGui::SetNextItemWidth(100.0f);
-    ImGui::SliderInt("##RandomCount", &randomCount_, 1, 50, "N=%d");
-    ImGui::SameLine();
-    if (ImGui::Button("Aleatorio", ImVec2(-1.0f, 0.0f))) {
-        const DynamicArray<int> keys =
-            generateUniqueRandomKeys(static_cast<std::size_t>(randomCount_), 1, 999);
-        SavedTreeData data;
-        data.mode = tree_.mode();
-        data.keys = keys;
-        loadTreeData(data,
-                     "Árbol aleatorio generado con " + std::to_string(keys.size()) + " nodos.");
-    }
-
-    ImGui::SetNextItemWidth(-1.0f);
-    ImGui::InputTextWithHint(
-        "##FilePath", "Archivo .arboris", filePathBuffer_, sizeof(filePathBuffer_));
-    if (ImGui::Button("Guardar", ImVec2(138.0f, 0.0f))) {
-        FileTreeRepository repo;
-        const SavedTreeData data = FileTreeRepository::extractFromTree(tree_);
-        const OperationResult<bool> res = repo.save(filePathBuffer_, data);
-        if (!res.ok) {
-            setStatus(res.errorMessage, true);
-        } else {
-            setStatus("Árbol guardado en '" + std::string(filePathBuffer_) + "'.", false);
-        }
-    }
-    ImGui::SameLine();
-    if (ImGui::Button("Cargar", ImVec2(138.0f, 0.0f))) {
-        FileTreeRepository repo;
-        const OperationResult<SavedTreeData> res = repo.load(filePathBuffer_);
-        if (!res.ok) {
-            setStatus(res.errorMessage, true);
-        } else {
-            loadTreeData(res.value,
-                         "Árbol cargado desde '" + std::string(filePathBuffer_) + "'.");
-        }
-    }
-
-    if (ImGui::Button("Limpiar árbol", ImVec2(-1.0f, 0.0f))) {
-        tree_.clear();
-        animation_.clear();
-        canvas_.clearSelection();
-        canvas_.syncLayout(tree_.root(), animation_.speed());
-        setStatus("Árbol limpiado.", false);
-    }
-
-    ImGui::Spacing();
-    ImGui::Separator();
-    const ImVec4 msgColor = statusIsError_ ? ImVec4(0.95f, 0.33f, 0.33f, 1.0f)
-                                           : ImVec4(0.25f, 0.82f, 0.58f, 1.0f);
-    ImGui::PushStyleColor(ImGuiCol_Text, msgColor);
-    ImGui::TextWrapped("%s", statusMessage_.c_str());
-    ImGui::PopStyleColor();
+    drawFeedbackBanner(statusMessage_, statusIsError_, colors);
 
     ImGui::End();
 }
 
 void WindowManager::renderCanvasZone(float width, float height, const ImVec2& pos) {
+    const ThemeColors colors = getThemeColors(theme_);
     const ImGuiWindowFlags fixedFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
                                         ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse |
                                         ImGuiWindowFlags_NoScrollbar;
@@ -515,104 +595,274 @@ void WindowManager::renderCanvasZone(float width, float height, const ImVec2& po
 
     const ImVec2 canvasPos = ImGui::GetCursorScreenPos();
     const ImVec2 canvasSize = ImGui::GetContentRegionAvail();
-    canvas_.render(tree_, animation_, getThemeColors(theme_), canvasPos, canvasSize);
+    canvas_.render(tree_, animation_, colors, fonts_, canvasPos, canvasSize);
 
-    // Overlay superior izquierdo: metricas e inspeccion del nodo seleccionado
-    const TreeMetrics metrics = tree_.metrics();
-    ImGui::SetCursorScreenPos(ImVec2(canvasPos.x + 12.0f, canvasPos.y + 10.0f));
-    ImGui::BeginGroup();
-    if (metrics.hasKeys) {
-        ImGui::Text("Nodos: %zu  |  Altura: %d  |  Estado: %s  |  Min: %d  |  Max: %d",
-                    metrics.nodeCount,
-                    metrics.height,
-                    metrics.isBalanced ? "Balanceado" : "Desequilibrado",
-                    metrics.minKey,
-                    metrics.maxKey);
-    } else {
-        ImGui::Text("Nodos: 0  |  Altura: 0  |  Estado: Vacío");
+    // Estado vacio interactivo centrado
+    if (tree_.isEmpty()) {
+        const float cardW = 360.0f;
+        const float cardH = 148.0f;
+        ImGui::SetCursorScreenPos(ImVec2(canvasPos.x + (canvasSize.x - cardW) * 0.5f,
+                                         canvasPos.y + (canvasSize.y - cardH) * 0.5f));
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, colors.hudBg);
+        ImGui::PushStyleColor(ImGuiCol_Border, colors.borderSubtle);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18.0f, 16.0f));
+        if (ImGui::BeginChild("##EmptyCanvasCard",
+                              ImVec2(cardW, cardH),
+                              ImGuiChildFlags_Borders,
+                              ImGuiWindowFlags_NoScrollbar)) {
+            if (fonts_.bold != nullptr) {
+                ImGui::PushFont(fonts_.bold);
+            }
+            ImGui::TextUnformatted("El lienzo está vacío");
+            if (fonts_.bold != nullptr) {
+                ImGui::PopFont();
+            }
+            ImGui::PushStyleColor(ImGuiCol_Text, colors.textSecondary);
+            ImGui::TextWrapped(
+                "Inserta números desde el panel izquierdo o comienza con un ejemplo rápido:");
+            ImGui::PopStyleColor();
+            ImGui::Spacing();
+            const float btnW = (ImGui::GetContentRegionAvail().x - 8.0f) * 0.5f;
+            if (styledButton("Cargar ejemplo", ButtonVariant::Primary, colors, ImVec2(btnW, 0.0f))) {
+                if (!presets_.isEmpty()) {
+                    SavedTreeData data;
+                    data.mode = presets_[0].recommendedMode;
+                    data.keys = presets_[0].keys;
+                    loadTreeData(data, "Ejemplo cargado: " + presets_[0].name);
+                }
+            }
+            ImGui::SameLine();
+            if (styledButton(
+                    "Aleatorio (12)", ButtonVariant::Secondary, colors, ImVec2(btnW, 0.0f))) {
+                const DynamicArray<int> keys = generateUniqueRandomKeys(12U, 1, 999);
+                SavedTreeData data;
+                data.mode = tree_.mode();
+                data.keys = keys;
+                loadTreeData(data, "Árbol aleatorio generado con 12 nodos.");
+            }
+        }
+        ImGui::EndChild();
+        ImGui::PopStyleVar();
+        ImGui::PopStyleColor(2);
     }
 
+    // HUD Superior Izquierdo: Pildoras de metricas
+    const TreeMetrics metrics = tree_.metrics();
+    ImGui::SetCursorScreenPos(ImVec2(canvasPos.x + 14.0f, canvasPos.y + 12.0f));
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, colors.hudBg);
+    ImGui::PushStyleColor(ImGuiCol_Border, colors.borderSubtle);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f, 8.0f));
+    if (ImGui::BeginChild("##MetricsHud",
+                          ImVec2(0.0f, 0.0f),
+                          ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeX |
+                              ImGuiChildFlags_AutoResizeY,
+                          ImGuiWindowFlags_NoScrollbar)) {
+        char bufN[32];
+        std::snprintf(bufN, sizeof(bufN), "Nodos: %zu", metrics.nodeCount);
+        drawStatusPill(bufN, colors.accentPrimary, colors, fonts_);
+        ImGui::SameLine(0.0f, 0.0f);
+
+        char bufH[32];
+        std::snprintf(bufH, sizeof(bufH), "Altura: %d", metrics.height);
+        drawStatusPill(bufH, colors.stateVisited, colors, fonts_);
+        ImGui::SameLine(0.0f, 0.0f);
+
+        const char* balText =
+            !metrics.hasKeys ? "Vacío" : (metrics.isBalanced ? "Balanceado" : "Desequilibrado");
+        const ImU32 balCol = !metrics.hasKeys
+                                 ? colors.nodeBorder
+                                 : (metrics.isBalanced ? colors.stateFound : colors.stateImbalanced);
+        drawStatusPill(balText, balCol, colors, fonts_);
+
+        if (metrics.hasKeys) {
+            ImGui::SameLine(0.0f, 0.0f);
+            char bufRange[48];
+            std::snprintf(bufRange, sizeof(bufRange), "Min %d / Max %d", metrics.minKey, metrics.maxKey);
+            drawStatusPill(bufRange, colors.nodeBorder, colors, fonts_);
+        }
+    }
+    ImGui::EndChild();
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor(2);
+
+    // HUD Inferior Izquierdo: Inspeccion del nodo seleccionado
     if (canvas_.hasSelectedKey()) {
         SnapshotNode info;
         if (tree_.findNodeInfo(canvas_.selectedKey(), info)) {
-            const std::string pStr = info.hasParent ? std::to_string(info.parentKey) : "-";
-            const std::string lStr = info.hasLeft ? std::to_string(info.leftKey) : "-";
-            const std::string rStr = info.hasRight ? std::to_string(info.rightKey) : "-";
-            ImGui::Text("Inspección: Nodo %d  |  h=%d  |  FE=%d  |  Padre=%s  |  Izq=%s  |  Der=%s",
-                        info.key,
-                        info.height,
-                        info.balanceFactor,
-                        pStr.c_str(),
-                        lStr.c_str(),
-                        rStr.c_str());
+            ImGui::SetCursorScreenPos(
+                ImVec2(canvasPos.x + 14.0f, canvasPos.y + canvasSize.y - 68.0f));
+            ImGui::PushStyleColor(ImGuiCol_ChildBg, colors.hudBg);
+            ImGui::PushStyleColor(ImGuiCol_Border, colors.accentPrimary);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 9.0f));
+            if (ImGui::BeginChild("##InspectHud",
+                                  ImVec2(0.0f, 0.0f),
+                                  ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeX |
+                                      ImGuiChildFlags_AutoResizeY,
+                                  ImGuiWindowFlags_NoScrollbar)) {
+                const std::string pStr = info.hasParent ? std::to_string(info.parentKey) : "-";
+                const std::string lStr = info.hasLeft ? std::to_string(info.leftKey) : "-";
+                const std::string rStr = info.hasRight ? std::to_string(info.rightKey) : "-";
+
+                if (fonts_.bold != nullptr) {
+                    ImGui::PushFont(fonts_.bold);
+                }
+                ImGui::AlignTextToFramePadding();
+                ImGui::Text("Nodo %d", info.key);
+                if (fonts_.bold != nullptr) {
+                    ImGui::PopFont();
+                }
+                ImGui::SameLine(0.0f, 12.0f);
+                ImGui::Text("h=%d  |  FE=%d  |  Padre=%s  |  Izq=%s  |  Der=%s",
+                            info.height,
+                            info.balanceFactor,
+                            pStr.c_str(),
+                            lStr.c_str(),
+                            rStr.c_str());
+                ImGui::SameLine(0.0f, 12.0f);
+                if (styledButton("Eliminar", ButtonVariant::Danger, colors)) {
+                    handleRemoveRequest(info.key);
+                }
+            }
+            ImGui::EndChild();
+            ImGui::PopStyleVar();
+            ImGui::PopStyleColor(2);
         }
     }
-    ImGui::EndGroup();
 
-    // Boton flotante superior derecho: Centrar vista
-    ImGui::SetCursorScreenPos(ImVec2(canvasPos.x + canvasSize.x - 125.0f, canvasPos.y + 10.0f));
-    if (ImGui::Button("Centrar vista", ImVec2(112.0f, 0.0f))) {
-        canvas_.centerView(canvasSize);
+    // HUD Inferior Derecho: Barra de camara flotante
+    const float camHudW = 228.0f;
+    ImGui::SetCursorScreenPos(
+        ImVec2(canvasPos.x + canvasSize.x - camHudW - 14.0f, canvasPos.y + canvasSize.y - 52.0f));
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, colors.hudBg);
+    ImGui::PushStyleColor(ImGuiCol_Border, colors.borderSubtle);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 6.0f));
+    if (ImGui::BeginChild("##CameraHud",
+                          ImVec2(camHudW, 40.0f),
+                          ImGuiChildFlags_Borders,
+                          ImGuiWindowFlags_NoScrollbar)) {
+        if (styledButton("-", ButtonVariant::Secondary, colors, ImVec2(32.0f, 0.0f))) {
+            canvas_.zoomOut(canvasSize);
+        }
+        ImGui::SameLine(0.0f, 6.0f);
+        ImGui::AlignTextToFramePadding();
+        ImGui::Text("%3d%%", canvas_.zoomPercent());
+        ImGui::SameLine(0.0f, 6.0f);
+        if (styledButton("+", ButtonVariant::Secondary, colors, ImVec2(32.0f, 0.0f))) {
+            canvas_.zoomIn(canvasSize);
+        }
+        ImGui::SameLine(0.0f, 8.0f);
+        if (styledButton("Centrar", ButtonVariant::Secondary, colors, ImVec2(82.0f, 0.0f))) {
+            canvas_.centerView(canvasSize);
+        }
     }
+    ImGui::EndChild();
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor(2);
 
     ImGui::End();
 }
 
 void WindowManager::renderPlayerBar(float width, float height, const ImVec2& pos) {
+    const ThemeColors colors = getThemeColors(theme_);
     const ImGuiWindowFlags fixedFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
                                         ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse |
                                         ImGuiWindowFlags_NoScrollbar;
     ImGui::SetNextWindowPos(pos);
     ImGui::SetNextWindowSize(ImVec2(width, height));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14.0f, 10.0f));
     ImGui::Begin("##PlayerBar", nullptr, fixedFlags);
+    ImGui::PopStyleVar();
 
-    if (ImGui::Button("|<")) {
+    if (styledButton("|<", ButtonVariant::Secondary, colors)) {
         animation_.jumpToStart();
     }
-    ImGui::SameLine();
-    if (ImGui::Button("<")) {
+    ImGui::SameLine(0.0f, 5.0f);
+    if (styledButton("<", ButtonVariant::Secondary, colors)) {
         animation_.stepBackward();
     }
-    ImGui::SameLine();
-    if (ImGui::Button(animation_.isPlaying() ? "Pausar" : "Reproducir", ImVec2(95.0f, 0.0f))) {
+    ImGui::SameLine(0.0f, 5.0f);
+    if (styledButton(animation_.isPlaying() ? "Pausar" : "Reproducir",
+                     ButtonVariant::Primary,
+                     colors,
+                     ImVec2(102.0f, 0.0f))) {
         animation_.togglePlayPause();
     }
-    ImGui::SameLine();
-    if (ImGui::Button(">")) {
+    ImGui::SameLine(0.0f, 5.0f);
+    if (styledButton(">", ButtonVariant::Secondary, colors)) {
         animation_.stepForward();
     }
-    ImGui::SameLine();
-    if (ImGui::Button(">|")) {
+    ImGui::SameLine(0.0f, 5.0f);
+    if (styledButton(">|", ButtonVariant::Secondary, colors)) {
         animation_.jumpToEnd();
     }
 
-    ImGui::SameLine(0.0f, 20.0f);
-    ImGui::SetNextItemWidth(160.0f);
-    float speed = animation_.speed();
-    if (ImGui::SliderFloat("Velocidad", &speed, 0.25f, 4.0f, "%.2fx")) {
+    ImGui::SameLine(0.0f, 16.0f);
+    const float currentSpeed = animation_.speed();
+    const float presetSpeeds[] = {0.5f, 1.0f, 2.0f, 4.0f};
+    const char* presetLabels[] = {"0.5x", "1x", "2x", "4x"};
+    for (int i = 0; i < 4; ++i) {
+        const bool active = (currentSpeed >= presetSpeeds[i] - 0.05f &&
+                             currentSpeed <= presetSpeeds[i] + 0.05f);
+        if (styledButton(presetLabels[i],
+                         active ? ButtonVariant::Primary : ButtonVariant::Secondary,
+                         colors)) {
+            animation_.setSpeed(presetSpeeds[i]);
+        }
+        ImGui::SameLine(0.0f, 4.0f);
+    }
+
+    ImGui::SetNextItemWidth(110.0f);
+    float speed = currentSpeed;
+    if (ImGui::SliderFloat("##SpeedSlider", &speed, 0.25f, 4.0f, "%.2fx")) {
         animation_.setSpeed(speed);
     }
 
     const AnimationStep* step = animation_.currentStep();
     if (step != nullptr) {
-        ImGui::SameLine(0.0f, 20.0f);
-        ImGui::Text("[%s] Paso %zu/%zu: %s",
-                    animation_.operationTitle().c_str(),
-                    animation_.currentStepIndex() + 1,
-                    animation_.totalSteps(),
-                    step->message.c_str());
+        ImGui::SameLine(0.0f, 18.0f);
+        const float progress =
+            (animation_.totalSteps() > 0)
+                ? (static_cast<float>(animation_.currentStepIndex() + 1) /
+                   static_cast<float>(animation_.totalSteps()))
+                : 0.0f;
+        char overlay[48];
+        std::snprintf(overlay,
+                      sizeof(overlay),
+                      "Paso %zu / %zu",
+                      animation_.currentStepIndex() + 1,
+                      animation_.totalSteps());
+        ImGui::ProgressBar(progress, ImVec2(140.0f, 0.0f), overlay);
+
+        ImGui::SameLine(0.0f, 14.0f);
+        if (fonts_.bold != nullptr) {
+            ImGui::PushFont(fonts_.bold);
+        }
+        ImGui::Text("[%s]", animation_.operationTitle().c_str());
+        if (fonts_.bold != nullptr) {
+            ImGui::PopFont();
+        }
+        ImGui::SameLine(0.0f, 8.0f);
+        ImGui::Text("%s", step->message.c_str());
 
         const std::string seqText = formatIntArray(step->visitedSequence);
         const std::string frontierText = formatIntArray(step->frontier);
+        ImGui::PushStyleColor(ImGuiCol_Text, colors.textSecondary);
         ImGui::Text("Salida: %s    |    Cola / Pila: %s", seqText.c_str(), frontierText.c_str());
+        ImGui::PopStyleColor();
     } else {
-        ImGui::TextDisabled("Sin traza activa. Ejecuta una inserción, recorrido o búsqueda.");
+        ImGui::PushStyleColor(ImGuiCol_Text, colors.textSecondary);
+        ImGui::TextUnformatted(
+            "Sin traza activa. Atajos: [Espacio] Reproducir/Pausar  |  [<-/->] Paso  |  [F] "
+            "Centrar  |  [Supr] Eliminar nodo seleccionado");
+        ImGui::PopStyleColor();
     }
 
     ImGui::End();
 }
 
 void WindowManager::renderModals(const ImVec2& canvasSize) {
+    const ThemeColors colors = getThemeColors(theme_);
+
     if (openTwoChildModal_) {
         ImGui::OpenPopup("Elegir reemplazo (nodo con dos hijos)");
         openTwoChildModal_ = false;
@@ -629,7 +879,7 @@ void WindowManager::renderModals(const ImVec2& canvasSize) {
                       sizeof(succLabel),
                       "Menor de los mayores (Sucesor in-orden: %d)",
                       pendingSuccessor_);
-        if (ImGui::Button(succLabel, ImVec2(360.0f, 0.0f))) {
+        if (styledButton(succLabel, ButtonVariant::Primary, colors, ImVec2(370.0f, 0.0f))) {
             executeRemoveWithStrategy(pendingDeleteKey_,
                                       TwoChildDeletionStrategy::InOrderSuccessor);
             ImGui::CloseCurrentPopup();
@@ -640,13 +890,13 @@ void WindowManager::renderModals(const ImVec2& canvasSize) {
                       sizeof(predLabel),
                       "Mayor de los menores (Predecesor in-orden: %d)",
                       pendingPredecessor_);
-        if (ImGui::Button(predLabel, ImVec2(360.0f, 0.0f))) {
+        if (styledButton(predLabel, ButtonVariant::Secondary, colors, ImVec2(370.0f, 0.0f))) {
             executeRemoveWithStrategy(pendingDeleteKey_,
                                       TwoChildDeletionStrategy::InOrderPredecessor);
             ImGui::CloseCurrentPopup();
         }
 
-        if (ImGui::Button("Cancelar", ImVec2(360.0f, 0.0f))) {
+        if (styledButton("Cancelar", ButtonVariant::Ghost, colors, ImVec2(370.0f, 0.0f))) {
             ImGui::CloseCurrentPopup();
         }
         ImGui::EndPopup();
@@ -662,7 +912,8 @@ void WindowManager::renderModals(const ImVec2& canvasSize) {
         ImGui::Text("El árbol actual tiene desequilibrios (|FE| > 1).");
         ImGui::Text("¿Deseas balancearlo automáticamente para activar el modo AVL?");
         ImGui::Spacing();
-        if (ImGui::Button("Balancear y activar AVL", ImVec2(200.0f, 0.0f))) {
+        if (styledButton(
+                "Balancear y activar AVL", ButtonVariant::Primary, colors, ImVec2(210.0f, 0.0f))) {
             const OperationResult<bool> res = tree_.balanceManually();
             tree_.setMode(TreeMode::AutoAVL);
             animation_.loadTrace("Balanceo al activar AVL", res.trace, true);
@@ -672,7 +923,7 @@ void WindowManager::renderModals(const ImVec2& canvasSize) {
             ImGui::CloseCurrentPopup();
         }
         ImGui::SameLine();
-        if (ImGui::Button("Cancelar", ImVec2(120.0f, 0.0f))) {
+        if (styledButton("Cancelar", ButtonVariant::Secondary, colors, ImVec2(120.0f, 0.0f))) {
             ImGui::CloseCurrentPopup();
         }
         ImGui::EndPopup();
@@ -683,10 +934,12 @@ void WindowManager::renderModals(const ImVec2& canvasSize) {
         openHelpModal_ = false;
     }
     if (ImGui::BeginPopupModal("Ayuda — Arboris", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-        ImGui::Text("Controles del lienzo 2D:");
+        ImGui::Text("Controles del lienzo y atajos de teclado:");
         ImGui::BulletText("Arrastrar con clic izquierdo o derecho: mover cámara (pan).");
         ImGui::BulletText("Rueda del ratón: zoom centrado en el cursor.");
         ImGui::BulletText("Clic en un nodo: inspeccionar clave, altura, FE, padre e hijos.");
+        ImGui::BulletText("[Espacio]: Reproducir / Pausar  |  [<- / ->]: Paso anterior / siguiente.");
+        ImGui::BulletText("[F] o [0]: Centrar vista  |  [Supr]: Eliminar nodo seleccionado.");
         ImGui::Spacing();
         ImGui::Text("Estados de nodo:");
         ImGui::BulletText("Ámbar (anillo pulsante): nodo en comparación / visita actual.");
@@ -694,9 +947,9 @@ void WindowManager::renderModals(const ImVec2& canvasSize) {
         ImGui::BulletText("Cian (borde discontinuo): nodo en cola (BFS) o pila (DFS).");
         ImGui::BulletText("Índigo: nodo ya visitado.");
         ImGui::BulletText("Rojo (doble anillo): desequilibrio |FE| > 1 en modo ABB.");
-        ImGui::BulletText("Violeta: pivote de rotación AVL (LL, RR, LR, RL).");
+        ImGui::BulletText("Violeta (arco de giro): pivote de rotación AVL (LL, RR, LR, RL).");
         ImGui::Spacing();
-        if (ImGui::Button("Cerrar", ImVec2(140.0f, 0.0f))) {
+        if (styledButton("Cerrar", ButtonVariant::Primary, colors, ImVec2(140.0f, 0.0f))) {
             ImGui::CloseCurrentPopup();
         }
         ImGui::EndPopup();

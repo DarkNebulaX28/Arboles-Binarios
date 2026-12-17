@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de este proyecto se documentan siguiendo el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.1.0] - 2026-12-16
+
+### Mejorado
+- Renovación integral de la interfaz gráfica (`Visualization`) con jerarquía tipográfica múltiple (`FontSet`), tokens semánticos Oscuro/Claro con contraste WCAG AA y componentes reutilizables (`UiComponents`).
+- Lienzo 2D modernizado con cuadrícula sutil de puntos, aristas en curvas Bezier cúbicas, sombras suaves en nodos, píldoras `h | FE`, arcos direccionales en pivotes AVL y tooltips al pasar el cursor.
+- HUDs flotantes sobre el lienzo (píldoras de métricas, inspector de nodo seleccionado, barra de cámara `[- / 100% / + / Centrar]` y estado vacío interactivo), reproductor con barra de progreso, atajos de velocidad y atajos de teclado (`Espacio`, `Flechas`, `F`, `Supr`).
+- Balanceo automático AVL activado por defecto al iniciar la aplicación y en los presets académicos.
+
 ## [1.0.0] - 2026-12-16
 
 ### Agregado
