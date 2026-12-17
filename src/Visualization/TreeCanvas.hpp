@@ -28,8 +28,14 @@ public:
                 const ThemeColors& colors,
                 const FontSet& fonts,
                 const ImVec2& canvasPos,
-                const ImVec2& canvasSize);
+                const ImVec2& canvasSize,
+                const char* canvasId = "##ArborisCanvasArea");
 
+    void setHighlightedPath(const DynamicArray<int>& pathKeys, int lcaKey, bool hasLca);
+    void setHighlightedSubtree(const DynamicArray<int>& subtreeKeys);
+    void clearHighlights() noexcept;
+
+    bool consumeRightClickedNode(int& outKey) noexcept;
     bool hasSelectedKey() const noexcept;
     int selectedKey() const noexcept;
     void clearSelection() noexcept;
@@ -83,6 +89,14 @@ private:
 
     bool hasSelectedKey_ = false;
     int selectedKey_ = 0;
+
+    bool hasRightClickedKey_ = false;
+    int rightClickedKey_ = 0;
+
+    DynamicArray<int> highlightedPath_;
+    DynamicArray<int> highlightedSubtree_;
+    bool hasLcaHighlight_ = false;
+    int lcaHighlightKey_ = 0;
 };
 
 } // namespace arboris

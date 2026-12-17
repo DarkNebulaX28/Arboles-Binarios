@@ -230,6 +230,113 @@ void drawVectorIcon(ImDrawList* drawList,
         drawList->AddCircleFilled(ImVec2(center.x, center.y + r * 0.36f), 1.3f, color);
         break;
     }
+    case IconKind::Undo: {
+        drawList->PathClear();
+        drawList->PathArcTo(ImVec2(center.x + r * 0.08f, center.y + r * 0.12f), r * 0.48f, -2.5f, 0.7f, 14);
+        drawList->PathStroke(color, 0, stroke);
+        drawList->AddTriangleFilled(ImVec2(center.x - r * 0.64f, center.y - r * 0.18f),
+                                    ImVec2(center.x - r * 0.22f, center.y - r * 0.48f),
+                                    ImVec2(center.x - r * 0.22f, center.y + r * 0.12f),
+                                    color);
+        break;
+    }
+    case IconKind::Redo: {
+        drawList->PathClear();
+        drawList->PathArcTo(ImVec2(center.x - r * 0.08f, center.y + r * 0.12f), r * 0.48f, 2.4f, 5.6f, 14);
+        drawList->PathStroke(color, 0, stroke);
+        drawList->AddTriangleFilled(ImVec2(center.x + r * 0.64f, center.y - r * 0.18f),
+                                    ImVec2(center.x + r * 0.22f, center.y - r * 0.48f),
+                                    ImVec2(center.x + r * 0.22f, center.y + r * 0.12f),
+                                    color);
+        break;
+    }
+    case IconKind::SplitView: {
+        drawList->AddRect(ImVec2(center.x - r * 0.72f, center.y - r * 0.54f),
+                          ImVec2(center.x + r * 0.72f, center.y + r * 0.54f),
+                          color,
+                          2.0f,
+                          0,
+                          stroke);
+        drawList->AddLine(ImVec2(center.x, center.y - r * 0.54f),
+                          ImVec2(center.x, center.y + r * 0.54f),
+                          color,
+                          stroke);
+        break;
+    }
+    case IconKind::Code: {
+        drawList->AddLine(ImVec2(center.x - r * 0.30f, center.y - r * 0.38f),
+                          ImVec2(center.x - r * 0.66f, center.y),
+                          color,
+                          stroke);
+        drawList->AddLine(ImVec2(center.x - r * 0.66f, center.y),
+                          ImVec2(center.x - r * 0.30f, center.y + r * 0.38f),
+                          color,
+                          stroke);
+        drawList->AddLine(ImVec2(center.x + r * 0.30f, center.y - r * 0.38f),
+                          ImVec2(center.x + r * 0.66f, center.y),
+                          color,
+                          stroke);
+        drawList->AddLine(ImVec2(center.x + r * 0.66f, center.y),
+                          ImVec2(center.x + r * 0.30f, center.y + r * 0.38f),
+                          color,
+                          stroke);
+        drawList->AddLine(ImVec2(center.x + r * 0.12f, center.y - r * 0.44f),
+                          ImVec2(center.x - r * 0.12f, center.y + r * 0.44f),
+                          color,
+                          stroke * 0.9f);
+        break;
+    }
+    case IconKind::Terminal: {
+        drawList->AddRect(ImVec2(center.x - r * 0.72f, center.y - r * 0.54f),
+                          ImVec2(center.x + r * 0.72f, center.y + r * 0.54f),
+                          color,
+                          2.0f,
+                          0,
+                          stroke);
+        drawList->AddLine(ImVec2(center.x - r * 0.44f, center.y - r * 0.22f),
+                          ImVec2(center.x - r * 0.16f, center.y),
+                          color,
+                          stroke);
+        drawList->AddLine(ImVec2(center.x - r * 0.16f, center.y),
+                          ImVec2(center.x - r * 0.44f, center.y + r * 0.22f),
+                          color,
+                          stroke);
+        drawList->AddLine(ImVec2(center.x + r * 0.04f, center.y + r * 0.22f),
+                          ImVec2(center.x + r * 0.44f, center.y + r * 0.22f),
+                          color,
+                          stroke);
+        break;
+    }
+    case IconKind::Download: {
+        drawList->AddLine(ImVec2(center.x, center.y - r * 0.56f),
+                          ImVec2(center.x, center.y + r * 0.24f),
+                          color,
+                          stroke);
+        drawList->AddLine(ImVec2(center.x - r * 0.32f, center.y - r * 0.04f),
+                          ImVec2(center.x, center.y + r * 0.26f),
+                          color,
+                          stroke);
+        drawList->AddLine(ImVec2(center.x + r * 0.32f, center.y - r * 0.04f),
+                          ImVec2(center.x, center.y + r * 0.26f),
+                          color,
+                          stroke);
+        drawList->AddLine(ImVec2(center.x - r * 0.56f, center.y + r * 0.54f),
+                          ImVec2(center.x + r * 0.56f, center.y + r * 0.54f),
+                          color,
+                          stroke);
+        break;
+    }
+    case IconKind::Route: {
+        drawList->AddCircle(ImVec2(center.x - r * 0.42f, center.y + r * 0.36f), r * 0.22f, color, 12, stroke);
+        drawList->AddCircle(ImVec2(center.x + r * 0.42f, center.y - r * 0.36f), r * 0.22f, color, 12, stroke);
+        drawList->AddBezierCubic(ImVec2(center.x - r * 0.22f, center.y + r * 0.30f),
+                                 ImVec2(center.x + r * 0.20f, center.y + r * 0.30f),
+                                 ImVec2(center.x - r * 0.20f, center.y - r * 0.30f),
+                                 ImVec2(center.x + r * 0.22f, center.y - r * 0.30f),
+                                 color,
+                                 stroke);
+        break;
+    }
     }
 }
 

@@ -18,15 +18,22 @@ enum class ButtonVariant {
     Ghost
 };
 
+enum class ToastKind {
+    Success,
+    Info,
+    Error
+};
+
 /// Estado animado de toast flotante sobre el lienzo.
 struct ToastState {
     std::string message;
-    bool isError = false;
+    ToastKind kind = ToastKind::Info;
     float timer = 0.0f;
     float duration = 4.2f;
     float animT = 0.0f;
     bool visible = false;
 
+    void show(const std::string& msg, ToastKind toastKind);
     void show(const std::string& msg, bool err);
     void update(float dt);
     void dismiss();
