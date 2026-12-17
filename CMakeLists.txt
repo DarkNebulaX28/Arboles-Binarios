@@ -134,10 +134,12 @@ if(ARBORIS_BUILD_TESTS)
         tests/TreeCore/BinarySearchTreeTests.cpp
         tests/TreeCore/AvlBalancingTests.cpp
         tests/TreeCore/TraversalsAndSearchTests.cpp
+        tests/TreeLayout/TreeLayoutTests.cpp
         tests/InputValidation/InputValidatorTests.cpp
     )
     target_link_libraries(arboris_tests PRIVATE
         arboris_core
+        arboris_layout
         GTest::gtest_main
     )
     arboris_apply_warnings(arboris_tests)
