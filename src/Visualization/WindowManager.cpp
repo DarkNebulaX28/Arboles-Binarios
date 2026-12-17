@@ -1327,11 +1327,13 @@ void WindowManager::renderPseudocodeDrawer(float width, float height, const ImVe
     ImGui::Spacing();
 
     ImDrawList* drawList = ImGui::GetWindowDrawList();
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 2.0f));
     for (std::size_t i = 0; i < view.lines.size(); ++i) {
         const bool isActive = (static_cast<int>(i) == view.activeLine);
         const ImVec2 linePos = ImGui::GetCursorScreenPos();
         const float lineH = 26.0f;
-        const float lineW = ImGui::GetContentRegionAvail().x;
+        const float rawW = ImGui::GetContentRegionAvail().x;
+        const float lineW = (rawW > 1.0f) ? rawW : 1.0f;
         if (isActive) {
             drawList->AddRectFilled(linePos,
                                     ImVec2(linePos.x + lineW, linePos.y + lineH),
@@ -1341,13 +1343,15 @@ void WindowManager::renderPseudocodeDrawer(float width, float height, const ImVe
                 linePos, ImVec2(linePos.x + 3.0f, linePos.y + lineH), colors.accentPrimary, 2.0f);
         }
 
-        ImGui::SetCursorScreenPos(ImVec2(linePos.x + 10.0f, linePos.y + 5.0f));
-        ImGui::PushStyleColor(
-            ImGuiCol_Text, isActive ? colors.accentBright : colors.textSecondary);
-        ImGui::TextUnformatted(view.lines[i].c_str());
-        ImGui::PopStyleColor();
-        ImGui::SetCursorScreenPos(ImVec2(linePos.x, linePos.y + lineH + 2.0f));
+        drawList->PushClipRect(
+            linePos, ImVec2(linePos.x + lineW, linePos.y + lineH), true);
+        drawList->AddText(ImVec2(linePos.x + 10.0f, linePos.y + 5.0f),
+                          isActive ? colors.accentBright : colors.textSecondary,
+                          view.lines[i].c_str());
+        drawList->PopClipRect();
+        ImGui::Dummy(ImVec2(lineW, lineH));
     }
+    ImGui::PopStyleVar();
 
     if (fonts_.monoSmall != nullptr) {
         ImGui::PopFont();
@@ -1431,7 +1435,6 @@ void WindowManager::renderPlayerBar(float width, float height, const ImVec2& pos
     ImDrawList* drawList = ImGui::GetWindowDrawList();
 
     if (step != nullptr) {
-        ImGui::SetCursorScreenPos(ImVec2(centerStartX, pos.y + 18.0f));
         if (fonts_.monoSmall != nullptr) {
             ImGui::PushFont(fonts_.monoSmall);
         }
