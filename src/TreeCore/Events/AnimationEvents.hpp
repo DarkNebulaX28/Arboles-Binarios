@@ -14,6 +14,12 @@ enum class TreeMode {
     AutoAVL
 };
 
+/// Estrategia de reemplazo al eliminar un nodo con dos hijos.
+enum class TwoChildDeletionStrategy {
+    InOrderSuccessor,  ///< Menor de los mayores (minimo del subarbol derecho).
+    InOrderPredecessor ///< Mayor de los menores (maximo del subarbol izquierdo).
+};
+
 /// Tipo de paso atomico emitido durante una operacion del dominio.
 enum class StepKind {
     VisitNode,

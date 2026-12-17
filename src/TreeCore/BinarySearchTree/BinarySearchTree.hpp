@@ -26,11 +26,15 @@ public:
     void clear() noexcept;
 
     bool contains(int key) const noexcept;
+    bool hasTwoChildren(int key) const noexcept;
+    bool getTwoChildCandidates(int key, int& outPredecessor, int& outSuccessor) const noexcept;
     TreeMetrics metrics() const noexcept;
     bool findNodeInfo(int key, SnapshotNode& outInfo) const noexcept;
 
     OperationResult<bool> insert(int key);
-    OperationResult<bool> remove(int key);
+    OperationResult<bool> remove(
+        int key,
+        TwoChildDeletionStrategy strategy = TwoChildDeletionStrategy::InOrderSuccessor);
     OperationResult<SearchOutcome> searchBinary(int key) const;
     OperationResult<bool> balanceManually();
 
@@ -45,10 +49,12 @@ private:
 
     BinaryNode* removeRecursive(BinaryNode* node,
                                 int key,
+                                TwoChildDeletionStrategy strategy,
                                 DynamicArray<AnimationStep>& trace,
                                 bool& removed);
 
     const BinaryNode* findMinNode(const BinaryNode* node) const noexcept;
+    const BinaryNode* findMaxNode(const BinaryNode* node) const noexcept;
     void collectInOrderKeys(const BinaryNode* node, DynamicArray<int>& outKeys) const;
 
     BinaryNode* root_ = nullptr;

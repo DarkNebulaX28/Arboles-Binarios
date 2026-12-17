@@ -74,6 +74,37 @@ bool BinarySearchTree::contains(int key) const noexcept {
     return false;
 }
 
+bool BinarySearchTree::hasTwoChildren(int key) const noexcept {
+    const BinaryNode* current = root_;
+    while (current != nullptr) {
+        if (key == current->key) {
+            return current->left != nullptr && current->right != nullptr;
+        }
+        current = (key < current->key) ? current->left : current->right;
+    }
+    return false;
+}
+
+bool BinarySearchTree::getTwoChildCandidates(int key,
+                                             int& outPredecessor,
+                                             int& outSuccessor) const noexcept {
+    const BinaryNode* current = root_;
+    while (current != nullptr) {
+        if (key == current->key) {
+            if (current->left == nullptr || current->right == nullptr) {
+                return false;
+            }
+            const BinaryNode* pred = findMaxNode(current->left);
+            const BinaryNode* succ = findMinNode(current->right);
+            outPredecessor = pred->key;
+            outSuccessor = succ->key;
+            return true;
+        }
+        current = (key < current->key) ? current->left : current->right;
+    }
+    return false;
+}
+
 TreeMetrics BinarySearchTree::metrics() const noexcept {
     TreeMetrics result;
     if (root_ == nullptr) {
@@ -146,7 +177,7 @@ OperationResult<bool> BinarySearchTree::insert(int key) {
     return result;
 }
 
-OperationResult<bool> BinarySearchTree::remove(int key) {
+OperationResult<bool> BinarySearchTree::remove(int key, TwoChildDeletionStrategy strategy) {
     OperationResult<bool> result;
     if (root_ == nullptr) {
         result.ok = false;
@@ -157,7 +188,7 @@ OperationResult<bool> BinarySearchTree::remove(int key) {
     }
 
     bool removed = false;
-    root_ = removeRecursive(root_, key, result.trace, removed);
+    root_ = removeRecursive(root_, key, strategy, result.trace, removed);
     if (!removed) {
         result.ok = false;
         result.value = false;
@@ -317,6 +348,7 @@ BinaryNode* BinarySearchTree::insertRecursive(BinaryNode* node,
 
 BinaryNode* BinarySearchTree::removeRecursive(BinaryNode* node,
                                               int key,
+                                              TwoChildDeletionStrategy strategy,
                                               DynamicArray<AnimationStep>& trace,
                                               bool& removed) {
     if (node == nullptr) {
@@ -333,9 +365,9 @@ BinaryNode* BinarySearchTree::removeRecursive(BinaryNode* node,
     trace.pushBack(compareStep);
 
     if (key < node->key) {
-        node->left = removeRecursive(node->left, key, trace, removed);
+        node->left = removeRecursive(node->left, key, strategy, trace, removed);
     } else if (key > node->key) {
-        node->right = removeRecursive(node->right, key, trace, removed);
+        node->right = removeRecursive(node->right, key, strategy, trace, removed);
     } else {
         removed = true;
         if (node->left == nullptr && node->right == nullptr) {
@@ -361,19 +393,39 @@ BinaryNode* BinarySearchTree::removeRecursive(BinaryNode* node,
             return child;
         }
 
-        const BinaryNode* successor = findMinNode(node->right);
-        const int successorKey = successor->key;
-        AnimationStep markStep;
-        markStep.kind = StepKind::MarkForRemoval;
-        markStep.primaryKey = node->key;
-        markStep.secondaryKey = successorKey;
-        markStep.message = "Reemplazando nodo " + std::to_string(node->key) +
-                           " por su sucesor in-orden (" + std::to_string(successorKey) + ").";
-        trace.pushBack(markStep);
+        if (strategy == TwoChildDeletionStrategy::InOrderPredecessor) {
+            const BinaryNode* predecessor = findMaxNode(node->left);
+            const int predecessorKey = predecessor->key;
+            AnimationStep markStep;
+            markStep.kind = StepKind::MarkForRemoval;
+            markStep.primaryKey = node->key;
+            markStep.secondaryKey = predecessorKey;
+            markStep.message = "Reemplazando nodo " + std::to_string(node->key) +
+                               " por el mayor de los menores — predecesor in-orden (" +
+                               std::to_string(predecessorKey) + ").";
+            trace.pushBack(markStep);
 
-        node->key = successorKey;
-        bool successorRemoved = false;
-        node->right = removeRecursive(node->right, successorKey, trace, successorRemoved);
+            node->key = predecessorKey;
+            bool predecessorRemoved = false;
+            node->left = removeRecursive(
+                node->left, predecessorKey, strategy, trace, predecessorRemoved);
+        } else {
+            const BinaryNode* successor = findMinNode(node->right);
+            const int successorKey = successor->key;
+            AnimationStep markStep;
+            markStep.kind = StepKind::MarkForRemoval;
+            markStep.primaryKey = node->key;
+            markStep.secondaryKey = successorKey;
+            markStep.message = "Reemplazando nodo " + std::to_string(node->key) +
+                               " por el menor de los mayores — sucesor in-orden (" +
+                               std::to_string(successorKey) + ").";
+            trace.pushBack(markStep);
+
+            node->key = successorKey;
+            bool successorRemoved = false;
+            node->right = removeRecursive(
+                node->right, successorKey, strategy, trace, successorRemoved);
+        }
     }
 
     if (!removed) {
@@ -401,6 +453,14 @@ const BinaryNode* BinarySearchTree::findMinNode(const BinaryNode* node) const no
     const BinaryNode* current = node;
     while (current != nullptr && current->left != nullptr) {
         current = current->left;
+    }
+    return current;
+}
+
+const BinaryNode* BinarySearchTree::findMaxNode(const BinaryNode* node) const noexcept {
+    const BinaryNode* current = node;
+    while (current != nullptr && current->right != nullptr) {
+        current = current->right;
     }
     return current;
 }

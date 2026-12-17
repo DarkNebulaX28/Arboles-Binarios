@@ -14,6 +14,8 @@ using arboris::SearchOutcome;
 using arboris::SnapshotNode;
 using arboris::TreeMetrics;
 using arboris::TreeMode;
+using arboris::TwoChildDeletionStrategy;
+using arboris::isSubtreeBalanced;
 
 void collectInOrder(const BinaryNode* node, DynamicArray<int>& out) {
     if (node == nullptr) {
@@ -160,6 +162,40 @@ TEST(BinarySearchTreeTests, TC20_BinarySearchFoundAndMissing) {
     EXPECT_EQ(info.leftKey, 20);
     EXPECT_TRUE(info.hasRight);
     EXPECT_EQ(info.rightKey, 40);
+}
+
+TEST(BinarySearchTreeTests, RemoveTwoChildrenWithInOrderPredecessorAndCandidates) {
+    BinarySearchTree tree(TreeMode::StandardBST);
+    const int keys[] = {50, 30, 70, 20, 40, 60, 80};
+    for (int key : keys) {
+        ASSERT_TRUE(tree.insert(key).ok);
+    }
+
+    EXPECT_TRUE(tree.hasTwoChildren(50));
+    EXPECT_TRUE(tree.hasTwoChildren(30));
+    EXPECT_FALSE(tree.hasTwoChildren(20));
+
+    int pred = 0;
+    int succ = 0;
+    ASSERT_TRUE(tree.getTwoChildCandidates(50, pred, succ));
+    EXPECT_EQ(pred, 40);
+    EXPECT_EQ(succ, 60);
+    EXPECT_FALSE(tree.getTwoChildCandidates(20, pred, succ));
+
+    const OperationResult<bool> removedRoot =
+        tree.remove(50, TwoChildDeletionStrategy::InOrderPredecessor);
+    ASSERT_TRUE(removedRoot.ok);
+    ASSERT_NE(tree.root(), nullptr);
+    EXPECT_EQ(tree.root()->key, 40);
+    EXPECT_FALSE(tree.contains(50));
+
+    BinarySearchTree avlTree(TreeMode::AutoAVL);
+    for (int key : keys) {
+        ASSERT_TRUE(avlTree.insert(key).ok);
+    }
+    ASSERT_TRUE(avlTree.remove(50, TwoChildDeletionStrategy::InOrderPredecessor).ok);
+    EXPECT_TRUE(isSubtreeBalanced(avlTree.root()));
+    EXPECT_EQ(avlTree.root()->key, 40);
 }
 
 TEST(BinarySearchTreeTests, RuleOfFiveDeepCopyAndMove) {
