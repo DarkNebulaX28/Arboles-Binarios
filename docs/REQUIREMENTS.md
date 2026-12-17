@@ -36,7 +36,7 @@ Este documento define los requerimientos funcionales, no funcionales y criterios
 - **Reglas de negocio**:
   - **Caso 1 (Hoja)**: se desvincula y libera el nodo.
   - **Caso 2 (Un hijo)**: el padre adopta al único hijo del nodo eliminado.
-  - **Caso 3 (Dos hijos)**: se reemplaza la clave del nodo por su **sucesor in-orden** (mínimo del subárbol derecho) y se elimina dicho sucesor.
+  - **Caso 3 (Dos hijos)**: permite al usuario escoger entre reemplazar por el **menor de los mayores** (sucesor in-orden: mínimo del subárbol derecho) o por el **mayor de los menores** (predecesor in-orden: máximo del subárbol izquierdo), manteniendo intacta la propiedad de orden del ABB.
 - **Criterios de aceptación**:
   - Eliminar la raíz cuando tiene dos hijos mantiene intacta la propiedad de orden del ABB.
   - Intentar eliminar una clave inexistente muestra un aviso claro sin alterar el árbol.

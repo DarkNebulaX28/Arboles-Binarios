@@ -50,7 +50,7 @@ El núcleo de Arboris no utiliza contenedores de la biblioteca estándar (`<vect
 1. Localiza el nodo objetivo $n$ descendiendo como en búsqueda binaria. Si no existe, retorna aviso sin modificar el árbol.
 2. **Caso 1 — Nodo hoja**: se desvincula del padre y se libera (`MarkForRemoval`).
 3. **Caso 2 — Un solo hijo**: el padre de $n$ pasa a apuntar al único hijo no nulo de $n$.
-4. **Caso 3 — Dos hijos**: se busca el **sucesor in-orden** (nodo más a la izquierda del subárbol derecho de $n$), se copia su clave en $n$ y se elimina recursivamente el sucesor (que tendrá a lo sumo un hijo derecho).
+4. **Caso 3 — Dos hijos**: el usuario puede escoger entre el **menor de los mayores** (**sucesor in-orden**, nodo más a la izquierda del subárbol derecho) o el **mayor de los menores** (**predecesor in-orden**, nodo más a la derecha del subárbol izquierdo); se copia su clave en $n$ y se elimina recursivamente dicho nodo de reemplazo (que tendrá a lo sumo un hijo).
 5. En el retorno hacia la raíz se recalculan alturas y, si el modo activo es **AVL**, se rebalancean todos los ancestros afectados (en eliminación AVL pueden ocurrir múltiples rotaciones hasta la raíz).
 
 ---

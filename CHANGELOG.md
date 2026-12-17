@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de este proyecto se documentan siguiendo el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.0.0] - 2026-12-16
+
+### Agregado
+- Núcleo puro `arboris_core` en C++17 con estructuras manuales (`DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`, `BinaryNode`) bajo Regla de los 5 sin contenedores STL ni librerías de grafos.
+- Árbol dual `BinarySearchTree` (ABB estándar y AVL automático) con inserción, eliminación de 3 casos y elección interactiva de reemplazo para dos hijos (**Menor de los mayores / Sucesor in-orden** o **Mayor de los menores / Predecesor in-orden**).
+- Rotaciones AVL (`LL`, `RR`, `LR`, `RL`), balanceo manual en `O(n)` por reconstrucción In-orden, recorridos (`Pre-orden`, `In-orden`, `Post-orden`) y búsquedas (`Binaria`, `BFS` con `LinkedQueue`, `DFS` con `LinkedStack`).
+- Motor `TreeLayout` en `O(n)` sin superposición con centrado de raíz y `InputValidator` con errores claros en español.
+- Capa `arboris_persistence` con formato `.arboris`, 8 presets académicos y generador aleatorio sin duplicados.
+- Interfaz gráfica completa en Dear ImGui + GLFW + OpenGL3 con 4 zonas, temas Oscuro/Claro, interpolación `easeOutCubic`, reproductor paso a paso (`0.25x`–`4.0x`) e inspección de nodos.
+- Soporte CLI (`--help`, `--version`, `--debug`, `--verbose`, `--theme`, `--load`) y batería de 41 pruebas unitarias (`TC-01`–`TC-27` + persistencia, eliminación con predecesor y CLI) en GoogleTest.
+
 ## [Sin publicar]
 
 ### Cambiado

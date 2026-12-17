@@ -254,6 +254,7 @@ Para pseudocódigo detallado y diagramas de rotaciones `LL`, `RR`, `LR` y `RL`, 
 | `-v`, `--version` | Muestra la versión de Arboris y el estándar C++ compilado. |
 | `--debug`, `--verbose` | Imprime en `stderr` trazas de rotaciones, eventos del algoritmo y diagnóstico OpenGL/GLFW. |
 | `--theme <dark\|light>` | Inicia la interfaz gráfica en tema oscuro (predeterminado) o claro. |
+| `--load <archivo>` | Carga un archivo `.arboris` al iniciar la aplicación. |
 
 | Código de salida | Significado |
 | :---: | :--- |
@@ -317,9 +318,9 @@ Arboris/
 ## Hoja de ruta (Roadmap)
 
 - [x] **Fase 1 — Especificación y arquitectura (Lunes 07/12)**: suite completa de documentación técnica, diseño UI/UX, guías multi-IDE y estrategia de pruebas.
-- [ ] **Fase 2 — Núcleo puro (`arboris_core` + `arboris_layout`) (Lunes 07/12 – Martes 08/12)**: implementación manual en C++17 de `DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`, ABB, AVL, recorridos, BFS/DFS, layout 2D y batería `TC-01`–`TC-27`.
-- [ ] **Fase 3 — Interfaz gráfica (`Visualization`) (Miércoles 09/12)**: paneles Dear ImGui, temas Oscuro/Claro, lienzo interactivo con interpolación y reproductor paso a paso.
-- [ ] **Fase 4 — Empaquetado y verificación multi-IDE (Jueves 10/12)**: `CMakeLists.txt`, `Arboris.cbp`, presets académicos y validación en Code::Blocks e IDEs modernos.
+- [x] **Fase 2 — Núcleo puro (`arboris_core` + `arboris_layout`) (Lunes 07/12 – Martes 08/12)**: implementación manual en C++17 de `DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`, ABB, AVL, recorridos, BFS/DFS, layout 2D y batería `TC-01`–`TC-27`.
+- [x] **Fase 3 — Interfaz gráfica (`Visualization`) (Miércoles 09/12)**: paneles Dear ImGui, temas Oscuro/Claro, lienzo interactivo con interpolación y reproductor paso a paso.
+- [x] **Fase 4 — Empaquetado y verificación multi-IDE (Jueves 10/12)**: `CMakeLists.txt`, `Arboris.cbp`, presets académicos y validación en Code::Blocks e IDEs modernos.
 
 Consulta el desglose diario y la asignación de módulos en [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
 

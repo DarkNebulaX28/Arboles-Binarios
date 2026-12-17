@@ -127,8 +127,8 @@ La división respeta los límites de **Screaming Architecture** en `src/` para q
 
 ## 5. Checklist final de entrega (Jueves 10/12/2026)
 
-- [ ] `ctest --test-dir build --output-on-failure` pasa al 100% (`TC-01` a `TC-27`).
-- [ ] Auditoría de código confirma cero contenedores STL y cero librerías de grafos en `TreeCore`, `TreeLayout` e `InputValidation`.
-- [ ] El proyecto abre, compila y ejecuta en **Code::Blocks** (`Arboris.cbp`) y mediante `cmake --build build`.
-- [ ] Todas las operaciones solicitadas (inserción, eliminación, balanceo, recorridos Pre/In/Post-orden, búsqueda por anchura y profundidad) son visibles en la interfaz gráfica.
-- [ ] Todos los cambios están integrados en `main` con mensajes *Conventional Commits* en español y subidos a GitHub.
+- [x] `ctest --test-dir build --output-on-failure` pasa al 100% (`TC-01` a `TC-27`).
+- [x] Auditoría de código confirma cero contenedores STL y cero librerías de grafos en `TreeCore`, `TreeLayout` e `InputValidation`.
+- [x] El proyecto abre, compila y ejecuta en **Code::Blocks** (`Arboris.cbp`) y mediante `cmake --build build`.
+- [x] Todas las operaciones solicitadas (inserción, eliminación, balanceo, recorridos Pre/In/Post-orden, búsqueda por anchura y profundidad) son visibles en la interfaz gráfica.
+- [x] Todos los cambios están integrados en `main` con mensajes *Conventional Commits* en español y subidos a GitHub.

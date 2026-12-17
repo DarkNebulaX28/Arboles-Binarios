@@ -51,13 +51,50 @@
 			</Target>
 		</Build>
 		<Unit filename="CMakeLists.txt" />
+		<Unit filename="src/App/CliOptions.cpp" />
+		<Unit filename="src/App/CliOptions.hpp" />
+		<Unit filename="src/App/main.cpp" />
+		<Unit filename="src/InputValidation/InputValidator.cpp" />
+		<Unit filename="src/InputValidation/InputValidator.hpp" />
+		<Unit filename="src/Persistence/AcademicPresets.cpp" />
+		<Unit filename="src/Persistence/AcademicPresets.hpp" />
+		<Unit filename="src/Persistence/FileTreeRepository.cpp" />
+		<Unit filename="src/Persistence/FileTreeRepository.hpp" />
+		<Unit filename="src/Persistence/ITreeRepository.hpp" />
+		<Unit filename="src/TreeCore/Balancing/AvlBalancer.cpp" />
+		<Unit filename="src/TreeCore/Balancing/AvlBalancer.hpp" />
+		<Unit filename="src/TreeCore/BinarySearchTree/BinarySearchTree.cpp" />
+		<Unit filename="src/TreeCore/BinarySearchTree/BinarySearchTree.hpp" />
+		<Unit filename="src/TreeCore/Events/AnimationEvents.cpp" />
+		<Unit filename="src/TreeCore/Events/AnimationEvents.hpp" />
+		<Unit filename="src/TreeCore/GraphSearch/GraphSearch.cpp" />
+		<Unit filename="src/TreeCore/GraphSearch/GraphSearch.hpp" />
 		<Unit filename="src/TreeCore/Nodes/BinaryNode.cpp" />
 		<Unit filename="src/TreeCore/Nodes/BinaryNode.hpp" />
 		<Unit filename="src/TreeCore/Structures/DynamicArray.hpp" />
 		<Unit filename="src/TreeCore/Structures/LinkedQueue.hpp" />
 		<Unit filename="src/TreeCore/Structures/LinkedStack.hpp" />
+		<Unit filename="src/TreeCore/Traversals/TreeTraversals.cpp" />
+		<Unit filename="src/TreeCore/Traversals/TreeTraversals.hpp" />
+		<Unit filename="src/TreeLayout/TreeLayout.cpp" />
+		<Unit filename="src/TreeLayout/TreeLayout.hpp" />
+		<Unit filename="src/Visualization/AnimationController.cpp" />
+		<Unit filename="src/Visualization/AnimationController.hpp" />
+		<Unit filename="src/Visualization/ThemePalette.cpp" />
+		<Unit filename="src/Visualization/ThemePalette.hpp" />
+		<Unit filename="src/Visualization/TreeCanvas.cpp" />
+		<Unit filename="src/Visualization/TreeCanvas.hpp" />
+		<Unit filename="src/Visualization/WindowManager.cpp" />
+		<Unit filename="src/Visualization/WindowManager.hpp" />
+		<Unit filename="tests/App/CliOptionsTests.cpp" />
+		<Unit filename="tests/InputValidation/InputValidatorTests.cpp" />
+		<Unit filename="tests/Persistence/PersistenceTests.cpp" />
+		<Unit filename="tests/TreeCore/AvlBalancingTests.cpp" />
 		<Unit filename="tests/TreeCore/BinaryNodeTests.cpp" />
+		<Unit filename="tests/TreeCore/BinarySearchTreeTests.cpp" />
 		<Unit filename="tests/TreeCore/StructuresTests.cpp" />
+		<Unit filename="tests/TreeCore/TraversalsAndSearchTests.cpp" />
+		<Unit filename="tests/TreeLayout/TreeLayoutTests.cpp" />
 		<Extensions />
 	</Project>
 </CodeBlocks_project_file>
