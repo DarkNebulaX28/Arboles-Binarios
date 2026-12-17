@@ -26,6 +26,8 @@ const char* stepKindToString(StepKind kind) noexcept {
         return "PushDFS";
     case StepKind::HighlightFound:
         return "HighlightFound";
+    case StepKind::NotFound:
+        return "NotFound";
     case StepKind::ReportImbalance:
         return "ReportImbalance";
     case StepKind::BalanceTree:
