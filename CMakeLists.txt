@@ -99,6 +99,7 @@ if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
 
     add_executable(arboris
         src/App/main.cpp
+        src/App/CliOptions.cpp
         src/Visualization/ThemePalette.cpp
         src/Visualization/AnimationController.cpp
         src/Visualization/TreeCanvas.cpp
@@ -140,6 +141,7 @@ if(ARBORIS_BUILD_TESTS)
     endif()
 
     add_executable(arboris_tests
+        src/App/CliOptions.cpp
         tests/TreeCore/StructuresTests.cpp
         tests/TreeCore/BinaryNodeTests.cpp
         tests/TreeCore/BinarySearchTreeTests.cpp
@@ -148,6 +150,7 @@ if(ARBORIS_BUILD_TESTS)
         tests/TreeLayout/TreeLayoutTests.cpp
         tests/InputValidation/InputValidatorTests.cpp
         tests/Persistence/PersistenceTests.cpp
+        tests/App/CliOptionsTests.cpp
     )
     target_link_libraries(arboris_tests PRIVATE
         arboris_core

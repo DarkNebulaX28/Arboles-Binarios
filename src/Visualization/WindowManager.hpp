@@ -1,6 +1,8 @@
 #ifndef ARBORIS_WINDOW_MANAGER_HPP
 #define ARBORIS_WINDOW_MANAGER_HPP
 
+#include "Persistence/AcademicPresets.hpp"
+#include "Persistence/ITreeRepository.hpp"
 #include "TreeCore/BinarySearchTree/BinarySearchTree.hpp"
 #include "Visualization/AnimationController.hpp"
 #include "Visualization/ThemePalette.hpp"
@@ -28,11 +30,24 @@ public:
     void run();
     void shutdown();
 
+    void loadTreeData(const SavedTreeData& data, const std::string& statusText);
     BinarySearchTree& tree() noexcept;
 
 private:
     void update();
     void renderUI();
+
+    void renderTopBar(float width, float height, const ImVec2& pos);
+    void renderOperationsPanel(float width, float height, const ImVec2& pos, const ImVec2& canvasSize);
+    void renderCanvasZone(float width, float height, const ImVec2& pos);
+    void renderPlayerBar(float width, float height, const ImVec2& pos);
+    void renderModals(const ImVec2& canvasSize);
+
+    void handleInsertInput();
+    void handleRemoveRequest(int key);
+    void executeRemoveWithStrategy(int key, TwoChildDeletionStrategy strategy);
+    void setStatus(const std::string& message, bool isError);
+    void logDebugTrace(const std::string& label, const DynamicArray<AnimationStep>& trace) const;
 
     int width_;
     int height_;
@@ -45,6 +60,25 @@ private:
     BinarySearchTree tree_;
     AnimationController animation_;
     TreeCanvas canvas_;
+    DynamicArray<TreePreset> presets_;
+    int selectedPresetIndex_ = 0;
+
+    char inputBuffer_[256] = "50, 25, 75, 10, 30, 90";
+    char searchBuffer_[64] = "";
+    char filePathBuffer_[256] = "mi_arbol.arboris";
+    int randomCount_ = 12;
+
+    std::string statusMessage_ = "Listo. Ingresa un valor o carga un preset.";
+    bool statusIsError_ = false;
+
+    bool openAvlConfirmModal_ = false;
+    bool openHelpModal_ = false;
+    bool openTwoChildModal_ = false;
+    int pendingDeleteKey_ = 0;
+    int pendingPredecessor_ = 0;
+    int pendingSuccessor_ = 0;
+
+    ImVec2 lastCanvasSize_{900.0f, 600.0f};
 };
 
 } // namespace arboris
