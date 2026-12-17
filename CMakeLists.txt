@@ -101,6 +101,7 @@ if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
         src/App/main.cpp
         src/App/CliOptions.cpp
         src/Visualization/ThemePalette.cpp
+        src/Visualization/UiComponents.cpp
         src/Visualization/AnimationController.cpp
         src/Visualization/TreeCanvas.cpp
         src/Visualization/WindowManager.cpp

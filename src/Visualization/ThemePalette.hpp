@@ -10,16 +10,50 @@ enum class ThemeKind {
     Light
 };
 
+/// Conjunto de fuentes cargadas para establecer jerarquia tipografica en la interfaz.
+struct FontSet {
+    ImFont* regular = nullptr;
+    ImFont* bold = nullptr;
+    ImFont* small = nullptr;
+};
+
+/// Tokens semanticos de color para mantener contraste WCAG AA en tema Oscuro y Claro.
 struct ThemeColors {
     ImU32 windowBg = 0;
+    ImU32 surfaceCard = 0;
+    ImU32 surfaceElevated = 0;
+    ImU32 borderSubtle = 0;
     ImU32 canvasBg = 0;
     ImU32 canvasGrid = 0;
+    ImU32 dotGridColor = 0;
+    ImU32 hudBg = 0;
+    ImU32 shadowColor = 0;
+
     ImU32 textPrimary = 0;
     ImU32 textSecondary = 0;
+
     ImU32 nodeFill = 0;
     ImU32 nodeBorder = 0;
     ImU32 edgeNormal = 0;
     ImU32 accentPrimary = 0;
+
+    ImVec4 buttonPrimary{};
+    ImVec4 buttonPrimaryHover{};
+    ImVec4 buttonPrimaryActive{};
+    ImVec4 buttonPrimaryText{};
+
+    ImVec4 buttonSecondary{};
+    ImVec4 buttonSecondaryHover{};
+    ImVec4 buttonSecondaryActive{};
+    ImVec4 buttonSecondaryText{};
+
+    ImVec4 buttonDanger{};
+    ImVec4 buttonDangerHover{};
+    ImVec4 buttonDangerActive{};
+    ImVec4 buttonDangerText{};
+
+    ImVec4 bannerSuccessBg{};
+    ImVec4 bannerErrorBg{};
 
     // Estados semanticos accesibles (color + geometria)
     ImU32 stateComparing = 0;   // Ambar #F59E0B
@@ -33,7 +67,7 @@ struct ThemeColors {
 
 ThemeColors getThemeColors(ThemeKind theme) noexcept;
 void applyImGuiTheme(ThemeKind theme);
-void loadBestAvailableFont(float fontSize = 16.0f);
+FontSet loadBestAvailableFont(float baseSize = 16.0f);
 
 } // namespace arboris
 

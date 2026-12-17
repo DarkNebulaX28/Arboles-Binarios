@@ -86,7 +86,7 @@ bool WindowManager::initialize() {
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     io.IniFilename = nullptr;
 
-    loadBestAvailableFont(16.0f);
+    fonts_ = loadBestAvailableFont(16.0f);
     applyImGuiTheme(theme_);
 
     ImGui_ImplGlfw_InitForOpenGL(window_, true);

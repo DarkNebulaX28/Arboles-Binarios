@@ -53,6 +53,7 @@ private:
     int height_;
     std::string title_;
     ThemeKind theme_;
+    FontSet fonts_;
     bool debugMode_;
     GLFWwindow* window_ = nullptr;
     bool isRunning_ = false;

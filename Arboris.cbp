@@ -84,6 +84,8 @@
 		<Unit filename="src/Visualization/ThemePalette.hpp" />
 		<Unit filename="src/Visualization/TreeCanvas.cpp" />
 		<Unit filename="src/Visualization/TreeCanvas.hpp" />
+		<Unit filename="src/Visualization/UiComponents.cpp" />
+		<Unit filename="src/Visualization/UiComponents.hpp" />
 		<Unit filename="src/Visualization/WindowManager.cpp" />
 		<Unit filename="src/Visualization/WindowManager.hpp" />
 		<Unit filename="tests/App/CliOptionsTests.cpp" />
