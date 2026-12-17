@@ -65,4 +65,4 @@ void TreeHistory::clear() noexcept {
     redoStack_.clear();
 }
 
-} // namespace arboris
+}

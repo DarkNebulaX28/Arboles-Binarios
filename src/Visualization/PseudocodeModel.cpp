@@ -12,7 +12,7 @@ bool containsStr(const std::string& haystack, const char* needle) noexcept {
     return haystack.find(needle) != std::string::npos;
 }
 
-} // namespace
+}
 
 PseudocodeView buildPseudocodeForStep(const std::string& operationTitle,
                                         const AnimationStep* step) {
@@ -176,7 +176,6 @@ PseudocodeView buildPseudocodeForStep(const std::string& operationTitle,
         return view;
     }
 
-    // Insercion / Balanceo por defecto
     view.title = operationTitle.empty() ? "Inserción ABB / AVL" : operationTitle;
     view.complexity = "O(h) · O(log n) en AVL";
     addLine(view.lines, "si nodo == nulo -> crear(clave)");
@@ -204,4 +203,4 @@ PseudocodeView buildPseudocodeForStep(const std::string& operationTitle,
     return view;
 }
 
-} // namespace arboris
+}

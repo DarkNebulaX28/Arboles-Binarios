@@ -9,7 +9,6 @@
 
 namespace arboris {
 
-/// Cola FIFO enlazada implementada manualmente (O(1) en enqueue/dequeue, Regla de los 5).
 template <typename T>
 class LinkedQueue {
 public:
@@ -116,7 +115,6 @@ public:
         size_ = 0;
     }
 
-    /// Devuelve una instantanea ordenada desde el frente hasta el final (para trazas BFS).
     DynamicArray<T> toArray() const {
         DynamicArray<T> snapshot(size_);
         Node* current = front_;
@@ -155,6 +153,6 @@ private:
     std::size_t size_ = 0;
 };
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_LINKED_QUEUE_HPP
+#endif

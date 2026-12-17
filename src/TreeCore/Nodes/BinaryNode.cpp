@@ -66,4 +66,4 @@ BinaryNode* cloneSubtree(const BinaryNode* root) {
     return copy;
 }
 
-} // namespace arboris
+}

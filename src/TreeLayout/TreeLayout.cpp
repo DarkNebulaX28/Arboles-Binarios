@@ -12,7 +12,7 @@ float maxFloat(float a, float b) noexcept {
     return (a > b) ? a : b;
 }
 
-} // namespace
+}
 
 TreeLayout::TreeLayout(float nodeSpacingX, float levelSpacingY) noexcept
     : nodeSpacingX_(nodeSpacingX),
@@ -148,4 +148,4 @@ void TreeLayout::flattenRecursive(const LayoutNode* node,
     flattenRecursive(node->right, node, outNodes);
 }
 
-} // namespace arboris
+}

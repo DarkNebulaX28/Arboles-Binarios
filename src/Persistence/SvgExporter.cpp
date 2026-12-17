@@ -91,7 +91,6 @@ OperationResult<bool> exportTreeToSvg(const std::string& filePath,
         << (tree.mode() == TreeMode::AutoAVL ? "AVL Automático" : "ABB Manual") << " · "
         << metrics.nodeCount << " nodos · Altura " << metrics.height << "</text>\n";
 
-    // Aristas Bezier cubicas
     for (std::size_t i = 0; i < nodes.size(); ++i) {
         if (!nodes[i].hasParent) {
             continue;
@@ -106,7 +105,6 @@ OperationResult<bool> exportTreeToSvg(const std::string& filePath,
             << edgeCol << "\" stroke-width=\"1.8\" />\n";
     }
 
-    // Nodos y pildoras h | FE
     for (std::size_t i = 0; i < nodes.size(); ++i) {
         const FlatLayoutNode& n = nodes[i];
         const float cx = n.x + offsetX;
@@ -145,4 +143,4 @@ OperationResult<bool> exportTreeToSvg(const std::string& filePath,
     return result;
 }
 
-} // namespace arboris
+}

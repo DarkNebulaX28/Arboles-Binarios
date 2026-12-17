@@ -40,7 +40,7 @@ ImFont* tryLoadFontChain(ImGuiIO& io,
     return nullptr;
 }
 
-} // namespace
+}
 
 ThemeColors getThemeColors(ThemeKind theme) noexcept {
     ThemeColors colors;
@@ -92,7 +92,6 @@ ThemeColors getThemeColors(ThemeKind theme) noexcept {
         return colors;
     }
 
-    // Obsidian Precision (Dark)
     colors.windowBg = hexToU32(0x141519);
     colors.surfaceCard = hexToU32(0x1B1D23);
     colors.surfaceElevated = hexToU32(0x23262E);
@@ -267,4 +266,4 @@ FontSet loadBestAvailableFont(float baseSize) {
     return fonts;
 }
 
-} // namespace arboris
+}

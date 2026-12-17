@@ -43,7 +43,6 @@ TEST(TreeHistoryTests, UndoAndRedoRestoreSnapshotsAndInvalidateRedoOnNewEdit) {
     ASSERT_TRUE(history.undo(tree).ok);
     EXPECT_TRUE(history.canRedo());
 
-    // Una nueva mutacion debe limpiar la pila de rehacer.
     history.recordState(tree, "Insertar 75");
     ASSERT_TRUE(tree.insert(75).ok);
     EXPECT_FALSE(history.canRedo());
@@ -53,4 +52,4 @@ TEST(TreeHistoryTests, UndoAndRedoRestoreSnapshotsAndInvalidateRedoOnNewEdit) {
     EXPECT_FALSE(history.canUndo());
 }
 
-} // namespace
+}

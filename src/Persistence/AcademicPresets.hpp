@@ -9,7 +9,6 @@
 
 namespace arboris {
 
-/// Arbol predefinido para demostraciones academicas de ABB y AVL.
 struct TreePreset {
     std::string name;
     std::string description;
@@ -17,15 +16,13 @@ struct TreePreset {
     DynamicArray<int> keys;
 };
 
-/// Retorna el catalogo oficial de presets academicos de Arboris.
 DynamicArray<TreePreset> getAcademicPresets();
 
-/// Genera hasta count claves enteras unicas en [minVal, maxVal].
 DynamicArray<int> generateUniqueRandomKeys(std::size_t count,
                                            int minVal = 1,
                                            int maxVal = 999,
                                            unsigned int seed = 0);
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_ACADEMIC_PRESETS_HPP
+#endif

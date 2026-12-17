@@ -9,7 +9,6 @@
 
 namespace arboris {
 
-/// Controlador temporal de la traza de pasos AnimationStep (reproducir, pausar, paso a paso).
 class AnimationController {
 public:
     void loadTrace(const std::string& title,
@@ -48,6 +47,6 @@ private:
     float elapsed_ = 0.0f;
 };
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_ANIMATION_CONTROLLER_HPP
+#endif

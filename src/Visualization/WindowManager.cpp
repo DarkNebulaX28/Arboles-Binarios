@@ -80,7 +80,7 @@ void collectPreOrderKeys(const BinaryNode* node, DynamicArray<int>& out) {
     collectPreOrderKeys(node->right, out);
 }
 
-} // namespace
+}
 
 WindowManager::WindowManager(int width,
                              int height,
@@ -266,7 +266,6 @@ void WindowManager::renderUI() {
     }
     toast_.update(dt);
 
-    // Si el reproductor alcanza un paso NotFound, notificar claramente con Toast Error.
     const AnimationStep* activeStep = animation_.currentStep();
     if (activeStep != lastNotifiedStep_) {
         lastNotifiedStep_ = activeStep;
@@ -449,7 +448,6 @@ void WindowManager::renderTopBar(float width, float height, const ImVec2& pos) {
         ImGui::PopFont();
     }
 
-    // Undo / Redo a la izquierda del centro
     ImGui::SameLine(0.0f, 18.0f);
     ImGui::SetCursorScreenPos(ImVec2(ImGui::GetCursorScreenPos().x, pos.y + 10.0f));
     if (iconButton("##UndoBtn",
@@ -470,7 +468,6 @@ void WindowManager::renderTopBar(float width, float height, const ImVec2& pos) {
         handleRedo();
     }
 
-    // Centro: Selector AVL Automático | ABB Manual
     const char* modeLabels[] = {"AVL Automático", "ABB Manual"};
     int modeTabIdx = (tree_.mode() == TreeMode::AutoAVL) ? 0 : 1;
     const float approxTabsW = 248.0f;
@@ -496,7 +493,6 @@ void WindowManager::renderTopBar(float width, float height, const ImVec2& pos) {
         }
     }
 
-    // Derecha: Comparador ABB vs AVL, Pseudocódigo, Paleta Ctrl+K, Tema y Ayuda
     const float rightX = pos.x + width - 216.0f;
     ImGui::SameLine();
     ImGui::SetCursorScreenPos(ImVec2(rightX, pos.y + 10.0f));
@@ -1101,7 +1097,6 @@ void WindowManager::renderCanvasZone(float width, float height, const ImVec2& po
         ImGui::EndPopup();
     }
 
-    // Estado vacio editorial cuando el lienzo no tiene nodos
     if (tree_.isEmpty() && pendingBatchKeys_.isEmpty()) {
         const float cardW = 376.0f;
         const float cardH = 186.0f;
@@ -1172,7 +1167,6 @@ void WindowManager::renderCanvasZone(float width, float height, const ImVec2& po
         ImGui::PopStyleColor(2);
     }
 
-    // HUD Top-Left (solo en vista simple; en vista dividida cada panel tiene su badge)
     if (!compareMode_) {
         const TreeMetrics& metrics = cachedTreeMetrics_;
         if (fonts_.monoSmall != nullptr) {
@@ -1217,10 +1211,8 @@ void WindowManager::renderCanvasZone(float width, float height, const ImVec2& po
         }
     }
 
-    // Toast Top-Center
     renderToastOverlay(toast_, canvasPos, canvasSize, colors, fonts_);
 
-    // HUD Bottom-Left: Inspector de nodo seleccionado
     if (canvas_.hasSelectedKey()) {
         SnapshotNode info;
         if (tree_.findNodeInfo(canvas_.selectedKey(), info)) {
@@ -1282,7 +1274,6 @@ void WindowManager::renderCanvasZone(float width, float height, const ImVec2& po
         }
     }
 
-    // HUD Bottom-Right: Dock de camara
     const float camHudW = 198.0f;
     const float camHudH = 36.0f;
     ImGui::SetCursorScreenPos(ImVec2(canvasPos.x + canvasSize.x - camHudW - 16.0f,
@@ -2103,7 +2094,6 @@ void WindowManager::executeQuickCommand(const std::string& rawCommand) {
 }
 
 void WindowManager::setStatus(const std::string& message, ToastKind kind) {
-    statusMessage_ = message;
     toast_.show(message, kind);
 }
 
@@ -2119,4 +2109,4 @@ void WindowManager::logDebugTrace(const std::string& label,
     }
 }
 
-} // namespace arboris
+}

@@ -118,7 +118,7 @@ bool arrayContainsKey(const DynamicArray<int>& arr, int key) noexcept {
     return false;
 }
 
-} // namespace
+}
 
 void TreeCanvas::syncLayout(const BinaryNode* root, float speedMultiplier) {
     DynamicArray<FlatLayoutNode> newNodes = layoutEngine_.computeFlatLayout(root);
@@ -196,7 +196,6 @@ void TreeCanvas::triggerRipple(int key, ImU32 color, float duration) {
 void TreeCanvas::updateAnimation(float deltaSeconds) {
     const float dt = (deltaSeconds > 0.05f) ? 0.05f : (deltaSeconds < 0.0f ? 0.0f : deltaSeconds);
 
-    // Camara exponencial suave con snap a epsilon en reposo
     const float camAlpha = 1.0f - std::exp(-12.0f * dt);
     panX_ += (targetPanX_ - panX_) * camAlpha;
     panY_ += (targetPanY_ - panY_) * camAlpha;
@@ -211,7 +210,6 @@ void TreeCanvas::updateAnimation(float deltaSeconds) {
         zoom_ = targetZoom_;
     }
 
-    // Posiciones de nodos + pop-in spring
     if (transitionElapsed_ < transitionDuration_) {
         transitionElapsed_ += dt;
     }
@@ -228,7 +226,6 @@ void TreeCanvas::updateAnimation(float deltaSeconds) {
         }
     }
 
-    // Ondas ripple activas
     for (std::size_t i = 0; i < ripples_.size();) {
         ripples_[i].age += dt;
         if (ripples_[i].age >= ripples_[i].duration) {
@@ -414,7 +411,6 @@ void TreeCanvas::render(const BinarySearchTree& tree,
     const float cullMaxY = canvasMax.y + cullMargin;
     const bool hasAnimPositions = (animatedPositions_.size() == targetNodes_.size());
 
-    // 1. Aristas con curvas Bezier cubicas + particula luminosa viajera en arista activa
     for (std::size_t i = 0; i < targetNodes_.size(); ++i) {
         const FlatLayoutNode& node = targetNodes_[i];
         if (!node.hasParent) {
@@ -474,7 +470,6 @@ void TreeCanvas::render(const BinarySearchTree& tree,
         }
     }
 
-    // 2. Ondas expansivas (ripples) detras de los nodos
     for (std::size_t i = 0; i < ripples_.size(); ++i) {
         const NodeRipple& ripple = ripples_[i];
         float rx = 0.0f;
@@ -492,7 +487,6 @@ void TreeCanvas::render(const BinarySearchTree& tree,
         drawList->AddCircle(center, ringRadius, withAlpha(ripple.color, ringAlpha), 32, 2.0f);
     }
 
-    // 3. Nodos circulares + pildoras h | FE dibujadas despues de las aristas
     const bool clickedCanvas =
         isHovered && ImGui::IsMouseReleased(ImGuiMouseButton_Left) &&
         !ImGui::IsMouseDragging(ImGuiMouseButton_Left, 3.0f);
@@ -726,7 +720,6 @@ void TreeCanvas::render(const BinarySearchTree& tree,
             }
         }
 
-        // Clave centrada en fuente monoespaciada bold
         if (fonts.monoBold != nullptr) {
             ImGui::PushFont(fonts.monoBold);
         }
@@ -740,7 +733,6 @@ void TreeCanvas::render(const BinarySearchTree& tree,
             ImGui::PopFont();
         }
 
-        // Pildora compacta h · FE debajo del nodo (por encima de las aristas)
         if (zoom_ >= 0.58f && spawnT > 0.65f) {
             if (fonts.monoSmall != nullptr) {
                 ImGui::PushFont(fonts.monoSmall);
@@ -782,7 +774,6 @@ void TreeCanvas::render(const BinarySearchTree& tree,
         }
     }
 
-    // Doble clic en el fondo vacio para centrar suavemente
     if (isHovered && !hasHoveredNode && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
         centerView(canvasSize);
     }
@@ -896,4 +887,4 @@ void TreeCanvas::drawDotGrid(ImDrawList* drawList,
     }
 }
 
-} // namespace arboris
+}

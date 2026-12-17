@@ -340,4 +340,4 @@ void drawVectorIcon(ImDrawList* drawList,
     }
 }
 
-} // namespace arboris
+}

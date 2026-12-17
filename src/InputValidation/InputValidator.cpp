@@ -67,7 +67,7 @@ bool tryParseStrictInt(const std::string& token, int& outValue, bool& outOutOfRa
     return true;
 }
 
-} // namespace
+}
 
 bool isWithinKeyRange(int value) noexcept {
     return value >= kMinKeyValue && value <= kMaxKeyValue;
@@ -152,4 +152,4 @@ OperationResult<DynamicArray<int>> parseIntegerBatch(const std::string& rawInput
     return result;
 }
 
-} // namespace arboris
+}

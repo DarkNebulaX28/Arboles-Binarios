@@ -56,7 +56,6 @@ TEST(DynamicArrayTests, TC25_CopyMoveAndRangeIteration) {
     EXPECT_EQ(original[1], "izquierda");
     EXPECT_EQ(copied[1], "modificado");
 
-    // Autoasignacion segura
     copied = *&copied;
     EXPECT_EQ(copied.size(), 3U);
     EXPECT_EQ(copied[1], "modificado");
@@ -110,7 +109,6 @@ TEST(LinkedQueueTests, TC26_FIFOOrderAndRuleOfFive) {
     EXPECT_EQ(moved.dequeue(), 40);
     EXPECT_TRUE(moved.isEmpty());
 
-    // Reuso tras vaciado completo
     moved.enqueue(99);
     EXPECT_EQ(moved.size(), 1U);
     EXPECT_EQ(moved.peek(), 99);
@@ -129,7 +127,6 @@ TEST(LinkedStackTests, TC27_LIFOOrderAndRuleOfFive) {
     EXPECT_EQ(stack.size(), 3U);
     EXPECT_EQ(stack.peek(), 30);
 
-    // Copia profunda debe preservar el orden exacto tope -> base
     LinkedStack<int> copied(stack);
     DynamicArray<int> copiedSnapshot = copied.toArray();
     ASSERT_EQ(copiedSnapshot.size(), 3U);
@@ -154,4 +151,4 @@ TEST(LinkedStackTests, TC27_LIFOOrderAndRuleOfFive) {
     EXPECT_TRUE(moved.isEmpty());
 }
 
-} // namespace
+}

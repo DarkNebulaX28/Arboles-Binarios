@@ -51,7 +51,6 @@ TEST(TreeLayoutTests, TC23_NoHorizontalOverlapFor50Nodes) {
     const DynamicArray<FlatLayoutNode> nodes = layout.computeFlatLayout(tree.root());
     ASSERT_EQ(nodes.size(), 50U);
 
-    // La raiz debe quedar centrada en x = 0.0f.
     EXPECT_FLOAT_EQ(nodes[0].x, 0.0f);
     EXPECT_FLOAT_EQ(nodes[0].y, 0.0f);
 
@@ -82,4 +81,4 @@ TEST(TreeLayoutTests, TC24_MonotonicVerticalDepthForAllParentChildPairs) {
     }
 }
 
-} // namespace
+}

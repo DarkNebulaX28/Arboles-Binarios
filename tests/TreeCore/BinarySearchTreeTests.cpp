@@ -293,4 +293,4 @@ TEST(BinarySearchTreeTests, RuleOfFiveDeepCopyAndMove) {
     EXPECT_EQ(moved.mode(), TreeMode::AutoAVL);
 }
 
-} // namespace
+}

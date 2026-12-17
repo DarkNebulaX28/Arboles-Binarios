@@ -8,13 +8,11 @@
 
 namespace arboris {
 
-/// Datos serializables de un arbol para persistencia local.
 struct SavedTreeData {
     TreeMode mode = TreeMode::StandardBST;
     DynamicArray<int> keys;
 };
 
-/// Puerto de persistencia (Arquitectura Hexagonal) para guardar y cargar arboles.
 class ITreeRepository {
 public:
     virtual ~ITreeRepository() = default;
@@ -24,6 +22,6 @@ public:
     virtual OperationResult<SavedTreeData> load(const std::string& filePath) const = 0;
 };
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_ITREE_REPOSITORY_HPP
+#endif

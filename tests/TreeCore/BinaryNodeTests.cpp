@@ -32,7 +32,7 @@ TEST(BinaryNodeTests, NullAndLeafHeightsAndBalance) {
 }
 
 TEST(BinaryNodeTests, BalanceFactorAndSubtreeUtilities) {
-    // Arbol desequilibrado hacia la izquierda: 30 -> 20 -> 10 (FE(30) = +2)
+
     BinaryNode* root = new BinaryNode(30);
     root->left = new BinaryNode(20);
     root->left->left = new BinaryNode(10);
@@ -48,7 +48,6 @@ TEST(BinaryNodeTests, BalanceFactorAndSubtreeUtilities) {
     EXPECT_FALSE(isSubtreeBalanced(root));
     EXPECT_EQ(countSubtreeNodes(root), 3U);
 
-    // Agregamos hijo derecho 40 a la raiz: FE(30) = 2 - 1 = +1 (balanceado)
     root->right = new BinaryNode(40);
     updateHeight(root);
     EXPECT_EQ(balanceFactor(root), 1);
@@ -56,7 +55,6 @@ TEST(BinaryNodeTests, BalanceFactorAndSubtreeUtilities) {
     EXPECT_TRUE(isSubtreeBalanced(root));
     EXPECT_EQ(countSubtreeNodes(root), 4U);
 
-    // Copia profunda independiente
     BinaryNode* copy = cloneSubtree(root);
     ASSERT_NE(copy, nullptr);
     EXPECT_NE(copy, root);
@@ -70,4 +68,4 @@ TEST(BinaryNodeTests, BalanceFactorAndSubtreeUtilities) {
     EXPECT_EQ(root, nullptr);
 }
 
-} // namespace
+}

@@ -27,7 +27,7 @@ DynamicArray<int> extractStackKeys(const LinkedStack<const BinaryNode*>& stack) 
     return keys;
 }
 
-} // namespace
+}
 
 OperationResult<SearchOutcome> breadthFirstSearch(const BinaryNode* root,
                                                   bool hasTarget,
@@ -171,4 +171,4 @@ OperationResult<SearchOutcome> depthFirstSearch(const BinaryNode* root,
     return result;
 }
 
-} // namespace arboris
+}

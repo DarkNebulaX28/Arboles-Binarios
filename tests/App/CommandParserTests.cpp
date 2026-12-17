@@ -50,4 +50,4 @@ TEST(CommandParserTests, RejectsInvalidSyntaxAndMissingArguments) {
     EXPECT_EQ(parseQuickCommand("desconocido").kind, QuickCommandKind::Invalid);
 }
 
-} // namespace
+}

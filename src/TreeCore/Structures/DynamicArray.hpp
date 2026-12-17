@@ -7,7 +7,6 @@
 
 namespace arboris {
 
-/// Arreglo dinamico contiguo implementado manualmente con crecimiento geometrico (Regla de los 5).
 template <typename T>
 class DynamicArray {
 public:
@@ -209,6 +208,6 @@ private:
     std::size_t capacity_ = 0;
 };
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_DYNAMIC_ARRAY_HPP
+#endif

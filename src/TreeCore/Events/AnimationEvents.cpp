@@ -36,4 +36,4 @@ const char* stepKindToString(StepKind kind) noexcept {
     return "Unknown";
 }
 
-} // namespace arboris
+}

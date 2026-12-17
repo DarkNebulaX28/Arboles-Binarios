@@ -116,9 +116,6 @@ private:
     char commandPaletteBuffer_[128] = "";
     int randomCount_ = 12;
 
-    std::string statusMessage_ =
-        "Modo AVL activo (balanceo automático). Ingresa valores o carga un ejemplo.";
-
     bool openAvlConfirmModal_ = false;
     bool openHelpModal_ = false;
     bool openTwoChildModal_ = false;
@@ -139,6 +136,6 @@ private:
     double lastInteractionTime_ = 0.0;
 };
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_WINDOW_MANAGER_HPP
+#endif

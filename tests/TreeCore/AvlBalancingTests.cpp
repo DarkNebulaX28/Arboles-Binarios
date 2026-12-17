@@ -171,4 +171,4 @@ TEST(AvlBalancingTests, TC14_ManualBalanceEmptyAndSingleNode) {
     EXPECT_EQ(singleTree.metrics().height, 1);
 }
 
-} // namespace
+}

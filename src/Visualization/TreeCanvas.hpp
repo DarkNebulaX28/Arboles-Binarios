@@ -11,7 +11,6 @@
 
 namespace arboris {
 
-/// Lienzo 2D interactivo con camara suave, pop-in spring, ripples, glow y flujo en curvas Bezier.
 class TreeCanvas {
 public:
     void syncLayout(const BinaryNode* root, float speedMultiplier = 1.0f);
@@ -100,6 +99,6 @@ private:
     int lcaHighlightKey_ = 0;
 };
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_TREE_CANVAS_HPP
+#endif

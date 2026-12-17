@@ -15,7 +15,6 @@ struct HistorySnapshot {
     std::string actionLabel;
 };
 
-/// Historial Deshacer / Rehacer implementado exclusivamente con LinkedStack propio (sin STL).
 class TreeHistory {
 public:
     void recordState(const BinarySearchTree& snapshot, const std::string& actionLabel);
@@ -35,6 +34,6 @@ private:
     LinkedStack<HistorySnapshot> redoStack_;
 };
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_TREE_HISTORY_HPP
+#endif

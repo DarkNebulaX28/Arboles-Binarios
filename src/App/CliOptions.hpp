@@ -20,6 +20,6 @@ CliOptions parseCliArguments(int argc, char* argv[]);
 std::string buildHelpText();
 std::string buildVersionText();
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_CLI_OPTIONS_HPP
+#endif

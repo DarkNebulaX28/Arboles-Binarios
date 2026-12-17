@@ -66,4 +66,4 @@ std::string buildVersionText() {
     return "Arboris v2.0.0 (C++17 | ABB + AVL | Dear ImGui + GLFW + OpenGL3)\n";
 }
 
-} // namespace arboris
+}

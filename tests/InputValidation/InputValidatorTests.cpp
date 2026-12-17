@@ -95,4 +95,4 @@ TEST(InputValidatorTests, TC22_ParsesValidSingleAndMixedBatch) {
     EXPECT_EQ(batch.value[4], 5);
 }
 
-} // namespace
+}

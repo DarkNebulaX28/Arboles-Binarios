@@ -65,6 +65,6 @@ private:
                           DynamicArray<FlatLayoutNode>& outNodes) const;
 };
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_TREE_LAYOUT_HPP
+#endif

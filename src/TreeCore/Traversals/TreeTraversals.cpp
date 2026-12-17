@@ -54,7 +54,7 @@ void postOrderRecursive(const BinaryNode* node,
     recordVisit(node, "Post-orden", sequence, trace);
 }
 
-} // namespace
+}
 
 OperationResult<DynamicArray<int>> traversePreOrder(const BinaryNode* root) {
     OperationResult<DynamicArray<int>> result;
@@ -95,4 +95,4 @@ OperationResult<DynamicArray<int>> traversePostOrder(const BinaryNode* root) {
     return result;
 }
 
-} // namespace arboris
+}

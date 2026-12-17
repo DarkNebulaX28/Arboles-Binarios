@@ -9,7 +9,6 @@
 
 namespace arboris {
 
-/// Pila LIFO enlazada implementada manualmente (O(1) en push/pop, Regla de los 5).
 template <typename T>
 class LinkedStack {
 public:
@@ -23,7 +22,7 @@ public:
         if (other.top_ == nullptr) {
             return;
         }
-        // Copiamos preservando el orden exacto de tope a base mediante enlace directo.
+
         top_ = new Node{other.top_->value, nullptr};
         Node* destTail = top_;
         Node* srcCurrent = other.top_->next;
@@ -116,7 +115,6 @@ public:
         size_ = 0;
     }
 
-    /// Devuelve una instantanea ordenada desde el tope hasta la base (para trazas DFS).
     DynamicArray<T> toArray() const {
         DynamicArray<T> snapshot(size_);
         Node* current = top_;
@@ -142,6 +140,6 @@ private:
     std::size_t size_ = 0;
 };
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_LINKED_STACK_HPP
+#endif

@@ -79,7 +79,7 @@ TEST(TraversalsAndSearchTests, TC18_BreadthFirstSearchLevelOrderAndFrontier) {
     expectArrayEquals(fullBfs.value.visitedOrder, expected, 7);
     ASSERT_GE(fullBfs.trace.size(), 2U);
     EXPECT_EQ(fullBfs.trace[0].kind, StepKind::EnqueueBFS);
-    // Tras visitar 50, la cola FIFO debe contener [30, 70].
+
     ASSERT_EQ(fullBfs.trace[1].frontier.size(), 2U);
     EXPECT_EQ(fullBfs.trace[1].frontier[0], 30);
     EXPECT_EQ(fullBfs.trace[1].frontier[1], 70);
@@ -110,7 +110,7 @@ TEST(TraversalsAndSearchTests, TC19_DepthFirstSearchLIFOAndFrontier) {
     expectArrayEquals(fullDfs.value.visitedOrder, expected, 5);
     ASSERT_GE(fullDfs.trace.size(), 2U);
     EXPECT_EQ(fullDfs.trace[0].kind, StepKind::PushDFS);
-    // Tras visitar 50, la pila LIFO (tope -> base) debe contener [30, 70].
+
     ASSERT_EQ(fullDfs.trace[1].frontier.size(), 2U);
     EXPECT_EQ(fullDfs.trace[1].frontier[0], 30);
     EXPECT_EQ(fullDfs.trace[1].frontier[1], 70);
@@ -135,4 +135,4 @@ TEST(TraversalsAndSearchTests, EmptyTreeReturnsSpanishError) {
     EXPECT_FALSE(depthFirstSearch(nullptr).ok);
 }
 
-} // namespace
+}

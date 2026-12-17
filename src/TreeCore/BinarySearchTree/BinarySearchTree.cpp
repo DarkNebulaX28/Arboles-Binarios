@@ -125,7 +125,7 @@ const BinaryNode* findNodePtr(const BinaryNode* root, int key) noexcept {
     return nullptr;
 }
 
-} // namespace
+}
 
 BinarySearchTree::BinarySearchTree(TreeMode mode) noexcept : mode_(mode) {}
 
@@ -741,4 +741,4 @@ void BinarySearchTree::collectInOrderKeys(const BinaryNode* node,
     collectInOrderKeys(node->right, outKeys);
 }
 
-} // namespace arboris
+}

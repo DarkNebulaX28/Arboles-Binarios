@@ -7,7 +7,6 @@
 
 namespace arboris {
 
-/// Arbol Binario de Busqueda con soporte dual ABB / AVL y memoria RAII propia (Regla de los 5).
 class BinarySearchTree {
 public:
     explicit BinarySearchTree(TreeMode mode = TreeMode::AutoAVL) noexcept;
@@ -65,6 +64,6 @@ private:
     TreeMode mode_ = TreeMode::StandardBST;
 };
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_BINARY_SEARCH_TREE_HPP
+#endif

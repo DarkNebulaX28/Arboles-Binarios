@@ -15,7 +15,7 @@ bool arrayContains(const DynamicArray<int>& arr, int target) noexcept {
     return false;
 }
 
-} // namespace
+}
 
 void AnimationController::loadTrace(const std::string& title,
                                     const DynamicArray<AnimationStep>& trace,
@@ -167,4 +167,4 @@ bool AnimationController::isKeyVisited(int key) const noexcept {
     return arrayContains(step->visitedSequence, key);
 }
 
-} // namespace arboris
+}

@@ -96,7 +96,7 @@ void resolveButtonColors(ButtonVariant variant,
     }
 }
 
-} // namespace
+}
 
 void ToastState::show(const std::string& msg, ToastKind toastKind) {
     message = msg;
@@ -104,10 +104,6 @@ void ToastState::show(const std::string& msg, ToastKind toastKind) {
     duration = (toastKind == ToastKind::Error) ? 6.5f : (toastKind == ToastKind::Info ? 4.5f : 4.0f);
     timer = duration;
     visible = true;
-}
-
-void ToastState::show(const std::string& msg, bool err) {
-    show(msg, err ? ToastKind::Error : ToastKind::Success);
 }
 
 void ToastState::update(float dt) {
@@ -225,7 +221,6 @@ bool circularIconButton(const char* id,
     const float radius = diameter * 0.5f;
     ImDrawList* drawList = ImGui::GetWindowDrawList();
 
-    // Ambient glow sutil alrededor del boton circular esmeralda
     const int glowAlpha = static_cast<int>(28.0f + hoverT * 24.0f);
     drawList->AddCircleFilled(
         center, radius + 4.0f + hoverT * 2.0f, withAlpha(colors.accentPrimary, glowAlpha), 28);
@@ -291,7 +286,6 @@ bool underlineTabs(const char* id,
         ImGui::PopFont();
     }
 
-    // Indicador deslizante inferior animado
     const ImGuiID animId = ImGui::GetID(id);
     float& animIndex = getAnimFloat(animId, static_cast<float>(currentIndex));
     const float dt = ImGui::GetIO().DeltaTime;
@@ -334,7 +328,6 @@ bool sidebarTabs(const char* id,
     drawList->AddRect(
         pos, ImVec2(pos.x + width, pos.y + height), colors.borderSubtle, 8.0f, 0, 1.0f);
 
-    // Fondo deslizante animado
     const ImGuiID animId = ImGui::GetID(id);
     float& animIdx = getAnimFloat(animId, static_cast<float>(currentIndex));
     const float dt = ImGui::GetIO().DeltaTime;
@@ -575,7 +568,6 @@ void renderToastOverlay(ToastState& toast,
                       toast.message.c_str());
     drawList->PopClipRect();
 
-    // Boton cerrar manual
     const ImVec2 closePos(pos.x + pillW - 26.0f, pos.y + (pillH - 20.0f) * 0.5f);
     ImGui::SetCursorScreenPos(closePos);
     if (ImGui::InvisibleButton("##DismissToastBtn", ImVec2(20.0f, 20.0f))) {
@@ -696,4 +688,4 @@ void drawFeedbackBanner(const std::string& message, bool isError, const ThemeCol
     ImGui::PopStyleColor(2);
 }
 
-} // namespace arboris
+}

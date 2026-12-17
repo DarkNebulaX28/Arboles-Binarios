@@ -25,7 +25,7 @@ void collectPreOrder(const BinaryNode* node, DynamicArray<int>& outKeys) {
     collectPreOrder(node->right, outKeys);
 }
 
-} // namespace
+}
 
 OperationResult<bool> FileTreeRepository::save(const std::string& filePath,
                                                const SavedTreeData& data) const {
@@ -138,4 +138,4 @@ SavedTreeData FileTreeRepository::extractFromTree(const BinarySearchTree& tree) 
     return data;
 }
 
-} // namespace arboris
+}

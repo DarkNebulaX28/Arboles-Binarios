@@ -27,7 +27,7 @@ std::string toLowerAscii(std::string text) {
     return text;
 }
 
-} // namespace
+}
 
 ParsedCommand parseQuickCommand(const std::string& rawCommand) {
     ParsedCommand out;
@@ -210,4 +210,4 @@ ParsedCommand parseQuickCommand(const std::string& rawCommand) {
     return out;
 }
 
-} // namespace arboris
+}

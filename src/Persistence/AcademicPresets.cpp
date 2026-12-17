@@ -31,7 +31,7 @@ bool containsValue(const DynamicArray<int>& values, int target) noexcept {
     return false;
 }
 
-} // namespace
+}
 
 DynamicArray<TreePreset> getAcademicPresets() {
     DynamicArray<TreePreset> presets;
@@ -122,4 +122,4 @@ DynamicArray<int> generateUniqueRandomKeys(std::size_t count,
     return keys;
 }
 
-} // namespace arboris
+}

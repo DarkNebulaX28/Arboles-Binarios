@@ -15,10 +15,9 @@ struct PseudocodeView {
     int activeLine = -1;
 };
 
-/// Genera el pseudocodigo y la linea resaltada correspondiente al AnimationStep actual.
 PseudocodeView buildPseudocodeForStep(const std::string& operationTitle,
                                         const AnimationStep* step);
 
-} // namespace arboris
+}
 
-#endif // ARBORIS_PSEUDOCODE_MODEL_HPP
+#endif

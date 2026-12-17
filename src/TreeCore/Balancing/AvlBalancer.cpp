@@ -114,4 +114,4 @@ BinaryNode* buildBalancedFromSorted(const DynamicArray<int>& sortedKeys, int sta
     return node;
 }
 
-} // namespace arboris
+}

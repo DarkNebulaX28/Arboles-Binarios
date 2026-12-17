@@ -102,4 +102,4 @@ TEST(PersistenceTests, ExportTreeToSvgCreatesValidVectorDocument) {
     std::remove(svgPath.c_str());
 }
 
-} // namespace
+}

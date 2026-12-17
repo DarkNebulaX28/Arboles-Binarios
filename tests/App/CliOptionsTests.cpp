@@ -60,4 +60,4 @@ TEST(CliOptionsTests, RejectsInvalidFlagsAndMissingValuesWithExit2) {
     EXPECT_EQ(parseCliArguments(2, argv3).exitCode, 2);
 }
 
-} // namespace
+}
