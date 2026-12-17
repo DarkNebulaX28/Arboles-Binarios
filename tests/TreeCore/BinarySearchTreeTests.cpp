@@ -198,6 +198,17 @@ TEST(BinarySearchTreeTests, RemoveTwoChildrenWithInOrderPredecessorAndCandidates
     EXPECT_EQ(avlTree.root()->key, 40);
 }
 
+TEST(BinarySearchTreeTests, DefaultConstructorUsesAutoAVLMode) {
+    BinarySearchTree tree;
+    EXPECT_EQ(tree.mode(), TreeMode::AutoAVL);
+    ASSERT_TRUE(tree.insert(10).ok);
+    ASSERT_TRUE(tree.insert(20).ok);
+    ASSERT_TRUE(tree.insert(30).ok);
+    ASSERT_NE(tree.root(), nullptr);
+    EXPECT_EQ(tree.root()->key, 20);
+    EXPECT_TRUE(tree.metrics().isBalanced);
+}
+
 TEST(BinarySearchTreeTests, RuleOfFiveDeepCopyAndMove) {
     BinarySearchTree original(TreeMode::AutoAVL);
     original.insert(20);

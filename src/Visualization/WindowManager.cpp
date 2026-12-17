@@ -44,6 +44,7 @@ WindowManager::WindowManager(int width,
       title_(title),
       theme_(initialTheme),
       debugMode_(debugMode),
+      tree_(TreeMode::AutoAVL),
       presets_(getAcademicPresets()) {}
 
 WindowManager::~WindowManager() {
@@ -120,10 +121,25 @@ void WindowManager::shutdown() {
 void WindowManager::loadTreeData(const SavedTreeData& data, const std::string& statusText) {
     tree_.clear();
     tree_.setMode(data.mode);
+
+    DynamicArray<AnimationStep> combinedTrace;
     for (std::size_t i = 0; i < data.keys.size(); ++i) {
-        tree_.insert(data.keys[i]);
+        const OperationResult<bool> res = tree_.insert(data.keys[i]);
+        for (std::size_t j = 0; j < res.trace.size(); ++j) {
+            combinedTrace.pushBack(res.trace[j]);
+        }
     }
-    animation_.clear();
+
+    if (!combinedTrace.isEmpty()) {
+        const std::string traceTitle = (data.mode == TreeMode::AutoAVL)
+                                           ? "Carga de árbol (AVL automático)"
+                                           : "Carga de árbol (ABB manual)";
+        animation_.loadTrace(traceTitle, combinedTrace, true);
+        logDebugTrace(traceTitle, combinedTrace);
+    } else {
+        animation_.clear();
+    }
+
     canvas_.clearSelection();
     canvas_.syncLayout(tree_.root(), animation_.speed());
     canvas_.centerView(lastCanvasSize_);
@@ -195,18 +211,18 @@ void WindowManager::renderTopBar(float width, float height, const ImVec2& pos) {
     ImGui::SameLine(0.0f, 12.0f);
 
     int modeIdx = (tree_.mode() == TreeMode::AutoAVL) ? 1 : 0;
-    if (ImGui::RadioButton("ABB", &modeIdx, 0)) {
-        tree_.setMode(TreeMode::StandardBST);
-        setStatus("Modo cambiado a ABB estándar (sin rotaciones automáticas).", false);
-    }
-    ImGui::SameLine();
-    if (ImGui::RadioButton("AVL", &modeIdx, 1)) {
+    if (ImGui::RadioButton("AVL (Automático)", &modeIdx, 1)) {
         if (!tree_.metrics().isBalanced) {
             openAvlConfirmModal_ = true;
         } else {
             tree_.setMode(TreeMode::AutoAVL);
-            setStatus("Modo cambiado a AVL automático.", false);
+            setStatus("Modo AVL automático activado.", false);
         }
+    }
+    ImGui::SameLine();
+    if (ImGui::RadioButton("ABB (Manual)", &modeIdx, 0)) {
+        tree_.setMode(TreeMode::StandardBST);
+        setStatus("Modo cambiado a ABB estándar (sin rotaciones automáticas).", false);
     }
 
     ImGui::SameLine(0.0f, 20.0f);
@@ -415,6 +431,12 @@ void WindowManager::renderOperationsPanel(float width,
     ImGui::Spacing();
     ImGui::Text("BALANCEO Y UTILIDADES");
     ImGui::Separator();
+    const bool isAutoAvl = (tree_.mode() == TreeMode::AutoAVL);
+    if (isAutoAvl) {
+        ImGui::TextColored(ImVec4(0.06f, 0.73f, 0.51f, 1.0f),
+                           "Balanceo automático AVL: ACTIVO");
+    }
+    ImGui::BeginDisabled(isAutoAvl);
     if (ImGui::Button("Balancear árbol", ImVec2(-1.0f, 0.0f))) {
         const OperationResult<bool> res = tree_.balanceManually();
         animation_.loadTrace("Balanceo manual O(n)", res.trace, true);
@@ -422,6 +444,7 @@ void WindowManager::renderOperationsPanel(float width,
         canvas_.centerView(canvasSize);
         setStatus("Árbol balanceado manualmente en O(n).", false);
     }
+    ImGui::EndDisabled();
 
     ImGui::SetNextItemWidth(100.0f);
     ImGui::SliderInt("##RandomCount", &randomCount_, 1, 50, "N=%d");

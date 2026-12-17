@@ -38,43 +38,43 @@ DynamicArray<TreePreset> getAcademicPresets() {
 
     const int full7[] = {50, 25, 75, 12, 37, 62, 87};
     presets.pushBack(makePreset("Árbol completo (7 nodos)",
-                                "ABB perfectamente equilibrado de altura 3.",
-                                TreeMode::StandardBST,
+                                "Árbol perfectamente equilibrado de altura 3.",
+                                TreeMode::AutoAVL,
                                 full7,
                                 7));
 
     const int degenerateRight[] = {10, 20, 30, 40, 50, 60, 70};
-    presets.pushBack(makePreset("Degenerado derecho (desbalanceado)",
-                                "Caso extremo en modo ABB ideal para probar Balancear árbol.",
-                                TreeMode::StandardBST,
+    presets.pushBack(makePreset("Degenerado derecho (balanceo automático AVL)",
+                                "Secuencia ascendente rebalanceada automáticamente con rotaciones AVL.",
+                                TreeMode::AutoAVL,
                                 degenerateRight,
                                 7));
 
     const int caseLL[] = {30, 20, 10};
     presets.pushBack(makePreset("Caso rotación simple LL",
-                                "Desequilibrio izquierda-izquierda (FE=+2).",
-                                TreeMode::StandardBST,
+                                "Desequilibrio izquierda-izquierda corregido automáticamente (LL).",
+                                TreeMode::AutoAVL,
                                 caseLL,
                                 3));
 
     const int caseRR[] = {10, 20, 30};
     presets.pushBack(makePreset("Caso rotación simple RR",
-                                "Desequilibrio derecha-derecha (FE=-2).",
-                                TreeMode::StandardBST,
+                                "Desequilibrio derecha-derecha corregido automáticamente (RR).",
+                                TreeMode::AutoAVL,
                                 caseRR,
                                 3));
 
     const int caseLR[] = {30, 10, 20};
     presets.pushBack(makePreset("Caso rotación doble LR",
-                                "Desequilibrio izquierda-derecha.",
-                                TreeMode::StandardBST,
+                                "Desequilibrio izquierda-derecha corregido automáticamente (LR).",
+                                TreeMode::AutoAVL,
                                 caseLR,
                                 3));
 
     const int caseRL[] = {10, 30, 20};
     presets.pushBack(makePreset("Caso rotación doble RL",
-                                "Desequilibrio derecha-izquierda.",
-                                TreeMode::StandardBST,
+                                "Desequilibrio derecha-izquierda corregido automáticamente (RL).",
+                                TreeMode::AutoAVL,
                                 caseRL,
                                 3));
 
@@ -87,8 +87,8 @@ DynamicArray<TreePreset> getAcademicPresets() {
 
     const int rootTwoChildren[] = {50, 30, 70, 20, 40, 60, 80, 55, 65};
     presets.pushBack(makePreset("Eliminación raíz (2 hijos)",
-                                "Ideal para comparar sucesor (55) vs predecesor (40).",
-                                TreeMode::StandardBST,
+                                "Ideal para comparar sucesor (55) vs predecesor (40) en AVL.",
+                                TreeMode::AutoAVL,
                                 rootTwoChildren,
                                 9));
 

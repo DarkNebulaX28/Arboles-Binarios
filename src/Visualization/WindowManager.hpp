@@ -68,7 +68,8 @@ private:
     char filePathBuffer_[256] = "mi_arbol.arboris";
     int randomCount_ = 12;
 
-    std::string statusMessage_ = "Listo. Ingresa un valor o carga un preset.";
+    std::string statusMessage_ =
+        "Modo AVL activo (balanceo automático). Ingresa valores o carga un preset.";
     bool statusIsError_ = false;
 
     bool openAvlConfirmModal_ = false;
