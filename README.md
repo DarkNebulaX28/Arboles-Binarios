@@ -47,7 +47,7 @@
 | **Recorridos sistemáticos** | Pre, In y Post-orden | Ilumina cada nodo siguiendo `Raíz -> Izq -> Der`, `Izq -> Raíz -> Der` y `Izq -> Der -> Raíz`, mostrando la secuencia resultante en vivo. |
 | **Búsquedas en grafo y ABB** | BFS, DFS y Binaria | **BFS** exhibe el estado de la cola propia `LinkedQueue` por nivel; **DFS** muestra la pila propia `LinkedStack`; **Búsqueda Binaria** descarta subárboles y reporta comparaciones realizadas. |
 | **Lienzo 2D y animación** | Interactivo a 60+ FPS | Pan con arrastre, zoom centrado en el cursor, autoajuste al viewport, tema **Oscuro / Claro**, interpolación `easeOutCubic` y reproductor paso a paso (`0.25x` a `4.0x`). |
-| **Persistencia y utilidades** | Presets y archivos locales | Incluye árboles de prueba predefinidos (casos de rotación, árboles degenerados), generador aleatorio sin duplicados y guardado/carga local. |
+| **Persistencia y utilidades** | Presets, SVG y archivos | Presets académicos, generador aleatorio sin duplicados, guardado/carga `.arboris`, exportación vectorial `.svg`, Deshacer/Rehacer (`LinkedStack`), comparador ABB vs AVL, LCA, menú contextual y paleta `Ctrl+K`. |
 
 ---
 

@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de este proyecto se documentan siguiendo el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [2.0.0] - 2026-12-16
+
+### Agregado
+- Historial **Deshacer / Rehacer** (`Ctrl+Z` / `Ctrl+Y`) implementado con `LinkedStack<HistorySnapshot>` propio (`TreeHistory`).
+- **Comparador visual ABB vs AVL** en vista dividida simultánea con métricas comparativas de altura.
+- **Ruta desde la raíz** y **Ancestro Común Más Bajo (LCA)** con resaltado de camino y distancia en aristas.
+- **Menú contextual con clic derecho** en cualquier nodo (camino desde raíz, resaltar subárbol, métricas del subárbol y eliminar).
+- **Pseudocódigo sincronizado** en vivo por cada paso de algoritmo y **Paleta de comandos rápida (`Ctrl+K`)**.
+- **Exportación vectorial a SVG** (`.svg`) sin librerías externas, crecimiento animado nodo a nodo en lotes y métricas estructurales avanzadas (hojas, internos, altura mínima teórica, lleno, completo, degenerado).
+- Notificaciones visuales de error (`ToastKind::Error`, `StepKind::NotFound`) ante búsquedas sin resultado, claves duplicadas o cualquier fallo.
+
 ## [1.2.0] - 2026-12-16
 
 ### Mejorado
