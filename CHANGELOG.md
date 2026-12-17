@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de este proyecto se documentan siguiendo el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.2.0] - 2026-12-16
+
+### Mejorado
+- Rediseño integral basado en el sistema **Obsidian Precision** (Oscuro `#0C0D10` + Esmeralda `#10B981` + Ámbar `#FFB95F` + Cian `#2FD9F4`) y **Warm Alabaster** (Claro `#FAF9F6`), con fuentes Sans + Monoespaciadas.
+- Íconos vectoriales propios (`UiIcons`) y controles con transiciones animadas (`underlineTabs`, `sidebarTabs` de 3 pestañas, `speedPillSelector`, botón circular con ambient glow, toasts flotantes y chips individuales de `Salida` y `Cola / Pila`).
+- Lienzo 2D vivo con cámara exponencial suave, animación `easeOutBack` al crear nodos, ondas expansivas (`NodeRipple`), ambient glow en nodos activos y partícula luminosa viajera sobre curvas Bezier cúbicas.
+
 ## [1.1.0] - 2026-12-16
 
 ### Mejorado

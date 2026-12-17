@@ -7,6 +7,7 @@
 #include "Visualization/AnimationController.hpp"
 #include "Visualization/ThemePalette.hpp"
 #include "Visualization/TreeCanvas.hpp"
+#include "Visualization/UiComponents.hpp"
 
 #include <string>
 
@@ -43,11 +44,16 @@ private:
                                float height,
                                const ImVec2& pos,
                                const ImVec2& canvasSize);
+    void renderBuildTab(const ThemeColors& colors, const ImVec2& canvasSize);
+    void renderExploreTab(const ThemeColors& colors);
+    void renderFileTab(const ThemeColors& colors);
+
     void renderCanvasZone(float width, float height, const ImVec2& pos);
     void renderPlayerBar(float width, float height, const ImVec2& pos);
     void renderModals(const ImVec2& canvasSize);
 
     void handleInsertInput();
+    void handleInsertOneRandom();
     void handleRemoveRequest(int key);
     void executeRemoveWithStrategy(int key, TwoChildDeletionStrategy strategy);
     void setStatus(const std::string& message, bool isError);
@@ -65,16 +71,18 @@ private:
     BinarySearchTree tree_;
     AnimationController animation_;
     TreeCanvas canvas_;
+    ToastState toast_;
     DynamicArray<TreePreset> presets_;
-    int selectedPresetIndex_ = 0;
+    int selectedPresetIndex_ = -1;
+    int activeSidebarTab_ = 0;
 
-    char inputBuffer_[256] = "50, 25, 75, 10, 30, 90";
+    char inputBuffer_[256] = "50, 25, 75, 10";
     char searchBuffer_[64] = "";
     char filePathBuffer_[256] = "mi_arbol.arboris";
     int randomCount_ = 12;
 
     std::string statusMessage_ =
-        "Modo AVL activo (balanceo automático). Ingresa valores o carga un preset.";
+        "Modo AVL activo (balanceo automático). Ingresa valores o carga un ejemplo.";
     bool statusIsError_ = false;
 
     bool openAvlConfirmModal_ = false;
