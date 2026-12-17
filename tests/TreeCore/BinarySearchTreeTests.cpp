@@ -10,8 +10,10 @@ using arboris::BinaryNode;
 using arboris::BinarySearchTree;
 using arboris::DynamicArray;
 using arboris::OperationResult;
+using arboris::PathOutcome;
 using arboris::SearchOutcome;
 using arboris::SnapshotNode;
+using arboris::StepKind;
 using arboris::TreeMetrics;
 using arboris::TreeMode;
 using arboris::TwoChildDeletionStrategy;
@@ -153,6 +155,8 @@ TEST(BinarySearchTreeTests, TC20_BinarySearchFoundAndMissing) {
     ASSERT_TRUE(missing.ok);
     EXPECT_FALSE(missing.value.found);
     EXPECT_NE(missing.errorMessage.find("99"), std::string::npos);
+    ASSERT_FALSE(missing.trace.isEmpty());
+    EXPECT_EQ(missing.trace.back().kind, StepKind::NotFound);
 
     SnapshotNode info;
     ASSERT_TRUE(tree.findNodeInfo(30, info));
@@ -196,6 +200,69 @@ TEST(BinarySearchTreeTests, RemoveTwoChildrenWithInOrderPredecessorAndCandidates
     ASSERT_TRUE(avlTree.remove(50, TwoChildDeletionStrategy::InOrderPredecessor).ok);
     EXPECT_TRUE(isSubtreeBalanced(avlTree.root()));
     EXPECT_EQ(avlTree.root()->key, 40);
+}
+
+TEST(BinarySearchTreeTests, ExtendedStructuralMetricsAndPathAndLca) {
+    BinarySearchTree completeTree(TreeMode::StandardBST);
+    const int fullKeys[] = {50, 25, 75, 10, 30, 60, 90};
+    for (int key : fullKeys) {
+        ASSERT_TRUE(completeTree.insert(key).ok);
+    }
+
+    const TreeMetrics m = completeTree.metrics();
+    EXPECT_EQ(m.nodeCount, 7U);
+    EXPECT_EQ(m.leafCount, 4U);
+    EXPECT_EQ(m.internalNodeCount, 3U);
+    EXPECT_EQ(m.height, 3);
+    EXPECT_EQ(m.minTheoreticalHeight, 3);
+    EXPECT_TRUE(m.isFull);
+    EXPECT_TRUE(m.isComplete);
+    EXPECT_FALSE(m.isDegenerate);
+
+    TreeMetrics subMetrics;
+    ASSERT_TRUE(completeTree.getSubtreeMetrics(25, subMetrics));
+    EXPECT_EQ(subMetrics.nodeCount, 3U);
+    EXPECT_EQ(subMetrics.leafCount, 2U);
+    EXPECT_EQ(subMetrics.height, 2);
+
+    const DynamicArray<int> subKeys = completeTree.collectSubtreeKeys(25);
+    ASSERT_EQ(subKeys.size(), 3U);
+    EXPECT_EQ(subKeys[0], 25);
+    EXPECT_EQ(subKeys[1], 10);
+    EXPECT_EQ(subKeys[2], 30);
+
+    const OperationResult<PathOutcome> rootPath = completeTree.findPathFromRoot(30);
+    ASSERT_TRUE(rootPath.ok);
+    ASSERT_TRUE(rootPath.value.found);
+    EXPECT_EQ(rootPath.value.distance, 2U);
+    ASSERT_EQ(rootPath.value.pathKeys.size(), 3U);
+    EXPECT_EQ(rootPath.value.pathKeys[0], 50);
+    EXPECT_EQ(rootPath.value.pathKeys[1], 25);
+    EXPECT_EQ(rootPath.value.pathKeys[2], 30);
+
+    const OperationResult<PathOutcome> missingPath = completeTree.findPathFromRoot(999);
+    ASSERT_TRUE(missingPath.ok);
+    EXPECT_FALSE(missingPath.value.found);
+    ASSERT_FALSE(missingPath.trace.isEmpty());
+    EXPECT_EQ(missingPath.trace.back().kind, StepKind::NotFound);
+
+    const OperationResult<PathOutcome> lcaSameBranch =
+        completeTree.findLowestCommonAncestorPath(10, 30);
+    ASSERT_TRUE(lcaSameBranch.ok);
+    EXPECT_TRUE(lcaSameBranch.value.found);
+    EXPECT_EQ(lcaSameBranch.value.lcaKey, 25);
+    EXPECT_EQ(lcaSameBranch.value.distance, 2U);
+
+    const OperationResult<PathOutcome> lcaAcrossRoot =
+        completeTree.findLowestCommonAncestorPath(10, 90);
+    ASSERT_TRUE(lcaAcrossRoot.ok);
+    EXPECT_EQ(lcaAcrossRoot.value.lcaKey, 50);
+    EXPECT_EQ(lcaAcrossRoot.value.distance, 4U);
+
+    const OperationResult<PathOutcome> lcaMissing =
+        completeTree.findLowestCommonAncestorPath(10, 777);
+    EXPECT_FALSE(lcaMissing.ok);
+    EXPECT_NE(lcaMissing.errorMessage.find("777"), std::string::npos);
 }
 
 TEST(BinarySearchTreeTests, DefaultConstructorUsesAutoAVLMode) {

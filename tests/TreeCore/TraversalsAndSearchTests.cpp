@@ -93,6 +93,8 @@ TEST(TraversalsAndSearchTests, TC18_BreadthFirstSearchLevelOrderAndFrontier) {
     ASSERT_TRUE(targetMissing.ok);
     EXPECT_FALSE(targetMissing.value.found);
     EXPECT_NE(targetMissing.errorMessage.find("999"), std::string::npos);
+    ASSERT_FALSE(targetMissing.trace.isEmpty());
+    EXPECT_EQ(targetMissing.trace.back().kind, StepKind::NotFound);
 }
 
 TEST(TraversalsAndSearchTests, TC19_DepthFirstSearchLIFOAndFrontier) {
@@ -121,6 +123,8 @@ TEST(TraversalsAndSearchTests, TC19_DepthFirstSearchLIFOAndFrontier) {
     const OperationResult<SearchOutcome> targetMissing = depthFirstSearch(tree.root(), true, 123);
     ASSERT_TRUE(targetMissing.ok);
     EXPECT_FALSE(targetMissing.value.found);
+    ASSERT_FALSE(targetMissing.trace.isEmpty());
+    EXPECT_EQ(targetMissing.trace.back().kind, StepKind::NotFound);
 }
 
 TEST(TraversalsAndSearchTests, EmptyTreeReturnsSpanishError) {

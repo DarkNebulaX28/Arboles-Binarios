@@ -29,13 +29,17 @@ public:
     bool hasTwoChildren(int key) const noexcept;
     bool getTwoChildCandidates(int key, int& outPredecessor, int& outSuccessor) const noexcept;
     TreeMetrics metrics() const noexcept;
+    bool getSubtreeMetrics(int key, TreeMetrics& outMetrics) const noexcept;
     bool findNodeInfo(int key, SnapshotNode& outInfo) const noexcept;
+    DynamicArray<int> collectSubtreeKeys(int key) const;
 
     OperationResult<bool> insert(int key);
     OperationResult<bool> remove(
         int key,
         TwoChildDeletionStrategy strategy = TwoChildDeletionStrategy::InOrderSuccessor);
     OperationResult<SearchOutcome> searchBinary(int key) const;
+    OperationResult<PathOutcome> findPathFromRoot(int key) const;
+    OperationResult<PathOutcome> findLowestCommonAncestorPath(int keyA, int keyB) const;
     OperationResult<bool> balanceManually();
 
     void swap(BinarySearchTree& other) noexcept;

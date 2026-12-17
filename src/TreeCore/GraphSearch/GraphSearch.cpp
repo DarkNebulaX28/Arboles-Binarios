@@ -87,6 +87,15 @@ OperationResult<SearchOutcome> breadthFirstSearch(const BinaryNode* root,
     if (hasTarget) {
         result.value.found = false;
         result.errorMessage = "El valor " + std::to_string(targetKey) + " no se encuentra en el árbol";
+        AnimationStep notFoundStep;
+        notFoundStep.kind = StepKind::NotFound;
+        notFoundStep.primaryKey =
+            result.value.visitedOrder.isEmpty() ? 0 : result.value.visitedOrder.back();
+        notFoundStep.secondaryKey = targetKey;
+        notFoundStep.visitedSequence = result.value.visitedOrder;
+        notFoundStep.message =
+            "BFS: no se encontró el valor " + std::to_string(targetKey) + " en el árbol.";
+        result.trace.pushBack(notFoundStep);
     }
     return result;
 }
@@ -149,6 +158,15 @@ OperationResult<SearchOutcome> depthFirstSearch(const BinaryNode* root,
     if (hasTarget) {
         result.value.found = false;
         result.errorMessage = "El valor " + std::to_string(targetKey) + " no se encuentra en el árbol";
+        AnimationStep notFoundStep;
+        notFoundStep.kind = StepKind::NotFound;
+        notFoundStep.primaryKey =
+            result.value.visitedOrder.isEmpty() ? 0 : result.value.visitedOrder.back();
+        notFoundStep.secondaryKey = targetKey;
+        notFoundStep.visitedSequence = result.value.visitedOrder;
+        notFoundStep.message =
+            "DFS: no se encontró el valor " + std::to_string(targetKey) + " en el árbol.";
+        result.trace.pushBack(notFoundStep);
     }
     return result;
 }

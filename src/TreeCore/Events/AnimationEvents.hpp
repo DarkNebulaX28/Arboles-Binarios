@@ -33,6 +33,7 @@ enum class StepKind {
     EnqueueBFS,
     PushDFS,
     HighlightFound,
+    NotFound,
     ReportImbalance,
     BalanceTree
 };
@@ -50,11 +51,17 @@ struct AnimationStep {
     DynamicArray<int> visitedSequence;
 };
 
-/// Metricas globales del arbol para el panel de estado.
+/// Metricas globales del arbol para el panel de estado y analisis estructural.
 struct TreeMetrics {
     std::size_t nodeCount = 0;
+    std::size_t leafCount = 0;
+    std::size_t internalNodeCount = 0;
     int height = 0;
+    int minTheoreticalHeight = 0;
     bool isBalanced = true;
+    bool isFull = true;
+    bool isComplete = true;
+    bool isDegenerate = false;
     int minKey = 0;
     int maxKey = 0;
     bool hasKeys = false;
@@ -78,6 +85,14 @@ struct SearchOutcome {
     bool found = false;
     std::size_t comparisons = 0;
     DynamicArray<int> visitedOrder;
+};
+
+/// Resultado de una ruta desde la raiz o entre dos nodos (LCA).
+struct PathOutcome {
+    bool found = false;
+    int lcaKey = 0;
+    std::size_t distance = 0;
+    DynamicArray<int> pathKeys;
 };
 
 /// Contenedor uniforme de resultado de operacion con traza de animacion y error en espanol.

@@ -552,6 +552,7 @@ void TreeCanvas::render(const BinarySearchTree& tree,
                 }
                 break;
             case StepKind::ReportImbalance:
+            case StepKind::NotFound:
                 borderColor = colors.stateImbalanced;
                 doubleRing = true;
                 hasGlow = true;
