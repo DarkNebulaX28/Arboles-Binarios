@@ -7,6 +7,7 @@
 #include "TreeCore/History/TreeHistory.hpp"
 #include "TreeCore/Structures/DynamicArray.hpp"
 #include "Visualization/AnimationController.hpp"
+#include "Visualization/SplashIntro.hpp"
 #include "Visualization/ThemePalette.hpp"
 #include "Visualization/TreeCanvas.hpp"
 #include "Visualization/UiComponents.hpp"
@@ -91,6 +92,7 @@ private:
 
     TreeHistory history_;
     AnimationController animation_;
+    SplashIntro splash_;
     TreeCanvas canvas_;
     TreeCanvas compareCanvas_;
     ToastState toast_;

@@ -621,21 +621,61 @@ void drawBrandBadge(ImDrawList* drawList,
                     const ImVec2& pos,
                     float size,
                     const ThemeColors& colors) {
+    const float rad = size * 0.22f;
     drawList->AddRectFilled(
-        pos, ImVec2(pos.x + size, pos.y + size), colors.surfaceElevated, 7.0f);
+        pos, ImVec2(pos.x + size, pos.y + size), IM_COL32(11, 13, 17, 255), rad);
     drawList->AddRect(
-        pos, ImVec2(pos.x + size, pos.y + size), colors.borderSubtle, 7.0f, 0, 1.0f);
+        pos, ImVec2(pos.x + size, pos.y + size), withAlpha(colors.accentPrimary, 145), rad, 0, 1.2f);
 
-    const ImVec2 root(pos.x + size * 0.50f, pos.y + size * 0.27f);
-    const ImVec2 left(pos.x + size * 0.27f, pos.y + size * 0.72f);
-    const ImVec2 right(pos.x + size * 0.73f, pos.y + size * 0.72f);
-    const float r = size * 0.11f;
+    const ImVec2 root(pos.x + size * 0.50f, pos.y + size * 0.29f);
+    const ImVec2 midL(pos.x + size * 0.30f, pos.y + size * 0.55f);
+    const ImVec2 midR(pos.x + size * 0.70f, pos.y + size * 0.55f);
+    const ImVec2 dia(pos.x + size * 0.50f, pos.y + size * 0.55f);
 
-    drawList->AddLine(root, left, colors.accentBright, 1.6f);
-    drawList->AddLine(root, right, colors.accentBright, 1.6f);
-    drawList->AddCircleFilled(root, r, colors.accentPrimary);
-    drawList->AddCircleFilled(left, r * 0.9f, colors.accentBright);
-    drawList->AddCircleFilled(right, r * 0.9f, colors.accentBright);
+    const ImVec2 leaf1(pos.x + size * 0.19f, pos.y + size * 0.79f);
+    const ImVec2 leaf2(pos.x + size * 0.39f, pos.y + size * 0.79f);
+    const ImVec2 leaf3(pos.x + size * 0.61f, pos.y + size * 0.79f);
+    const ImVec2 leaf4(pos.x + size * 0.81f, pos.y + size * 0.79f);
+
+    const ImU32 emerald = IM_COL32(16, 185, 129, 255);
+    const ImU32 cyan = IM_COL32(6, 182, 212, 255);
+    const ImU32 amber = IM_COL32(245, 158, 11, 255);
+
+    const float branchW = (size * 0.065f > 1.2f) ? (size * 0.065f) : 1.2f;
+    drawList->AddLine(midL, leaf1, cyan, branchW);
+    drawList->AddLine(midL, leaf2, cyan, branchW);
+    drawList->AddLine(midR, leaf3, cyan, branchW);
+    drawList->AddLine(midR, leaf4, cyan, branchW);
+
+    drawList->AddLine(root, midL, emerald, branchW * 1.1f);
+    drawList->AddLine(root, midR, emerald, branchW * 1.1f);
+    drawList->AddLine(midL, midR, emerald, branchW);
+
+    drawList->PathClear();
+    drawList->PathArcTo(root, size * 0.155f, -2.55f, -0.58f, 10);
+    drawList->PathStroke(amber, 0, branchW * 0.85f);
+
+    const float rRoot = size * 0.095f;
+    const float rMid = size * 0.080f;
+    const float rLeaf = size * 0.060f;
+    drawList->AddCircleFilled(root, rRoot, emerald, 16);
+    drawList->AddCircleFilled(root, rRoot * 0.45f, IM_COL32(11, 13, 17, 255), 12);
+    drawList->AddCircleFilled(midL, rMid, emerald, 16);
+    drawList->AddCircleFilled(midL, rMid * 0.42f, IM_COL32(11, 13, 17, 255), 12);
+    drawList->AddCircleFilled(midR, rMid, emerald, 16);
+    drawList->AddCircleFilled(midR, rMid * 0.42f, IM_COL32(11, 13, 17, 255), 12);
+
+    const float dR = size * 0.068f;
+    drawList->AddQuadFilled(ImVec2(dia.x, dia.y - dR),
+                            ImVec2(dia.x + dR, dia.y),
+                            ImVec2(dia.x, dia.y + dR),
+                            ImVec2(dia.x - dR, dia.y),
+                            amber);
+
+    drawList->AddCircleFilled(leaf1, rLeaf, cyan, 12);
+    drawList->AddCircleFilled(leaf2, rLeaf, cyan, 12);
+    drawList->AddCircleFilled(leaf3, rLeaf, cyan, 12);
+    drawList->AddCircleFilled(leaf4, rLeaf, cyan, 12);
 }
 
 bool beginSectionCard(const char* id,

@@ -6,6 +6,7 @@
 #include "Persistence/SvgExporter.hpp"
 #include "TreeCore/GraphSearch/GraphSearch.hpp"
 #include "TreeCore/Traversals/TreeTraversals.hpp"
+#include "Visualization/AppIconData.hpp"
 #include "Visualization/PseudocodeModel.hpp"
 #include "Visualization/UiIcons.hpp"
 
@@ -124,6 +125,12 @@ bool WindowManager::initialize() {
     glfwMakeContextCurrent(window_);
     glfwSwapInterval(1);
 
+    GLFWimage appIcon;
+    appIcon.width = kAppIconWidth;
+    appIcon.height = kAppIconHeight;
+    appIcon.pixels = const_cast<unsigned char*>(kAppIconRgba);
+    glfwSetWindowIcon(window_, 1, &appIcon);
+
     if (debugMode_) {
         std::cerr << "[debug] Ventana GLFW inicializada (" << width_ << "x" << height_ << ").\n";
     }
@@ -144,6 +151,7 @@ bool WindowManager::initialize() {
     compareCanvas_.syncLayout(shadowBst_.root(), animation_.speed());
     refreshTreeMetrics();
     lastInteractionTime_ = glfwGetTime();
+    splash_.start();
     isRunning_ = true;
     return true;
 }
@@ -258,6 +266,7 @@ void WindowManager::renderUI() {
     }
 
     const float dt = io.DeltaTime;
+    splash_.update(dt);
     updateBatchGrowth(dt);
     animation_.update(dt);
     canvas_.updateAnimation(dt);
@@ -289,7 +298,16 @@ void WindowManager::renderUI() {
                               : 240.0f;
     lastCanvasSize_ = ImVec2(canvasW, middleH);
 
-    handleKeyboardShortcuts(lastCanvasSize_);
+    if (splash_.isActive()) {
+        if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) ||
+            ImGui::IsKeyPressed(ImGuiKey_Space, false) ||
+            ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+            ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+            splash_.skip();
+        }
+    } else {
+        handleKeyboardShortcuts(lastCanvasSize_);
+    }
 
     renderTopBar(workSize.x, kTopBarH, workPos);
     renderOperationsPanel(
@@ -301,6 +319,10 @@ void WindowManager::renderUI() {
     }
     renderPlayerBar(workSize.x, kBottomBarH, ImVec2(workPos.x, workPos.y + kTopBarH + middleH));
     renderModals(lastCanvasSize_);
+
+    if (splash_.isActive()) {
+        splash_.render(workPos, workSize, fonts_);
+    }
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -358,7 +380,7 @@ void WindowManager::refreshTreeMetrics() noexcept {
 }
 
 bool WindowManager::needsActiveRedraw() const noexcept {
-    if (animation_.isPlaying() || animation_.currentStep() != nullptr ||
+    if (splash_.isActive() || animation_.isPlaying() || animation_.currentStep() != nullptr ||
         canvas_.isAnimating() || (compareMode_ && compareCanvas_.isAnimating()) ||
         toast_.visible || toast_.animT > 0.01f ||
         pendingBatchIndex_ < pendingBatchKeys_.size()) {
@@ -1659,6 +1681,20 @@ void WindowManager::renderModals(const ImVec2& canvasSize) {
         openHelpModal_ = false;
     }
     if (ImGui::BeginPopupModal("Ayuda — Arboris", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        const ImVec2 badgePos = ImGui::GetCursorScreenPos();
+        drawBrandBadge(ImGui::GetWindowDrawList(), badgePos, 36.0f, colors);
+        ImGui::Dummy(ImVec2(36.0f, 36.0f));
+        ImGui::SameLine(0.0f, 12.0f);
+        if (fonts_.bold != nullptr) {
+            ImGui::PushFont(fonts_.bold);
+        }
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted("Arboris v2.0.0 — Estudio de Árboles Binarios");
+        if (fonts_.bold != nullptr) {
+            ImGui::PopFont();
+        }
+        ImGui::Separator();
+        ImGui::Spacing();
         ImGui::Text("Controles del lienzo y atajos de teclado:");
         ImGui::BulletText("Arrastrar con clic izquierdo/derecho: mover cámara (pan).");
         ImGui::BulletText("Rueda del ratón: zoom centrado en el cursor.");

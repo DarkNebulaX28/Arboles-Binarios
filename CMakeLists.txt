@@ -111,6 +111,7 @@ if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
         src/Visualization/UiIcons.cpp
         src/Visualization/UiComponents.cpp
         src/Visualization/PseudocodeModel.cpp
+        src/Visualization/SplashIntro.cpp
         src/Visualization/AnimationController.cpp
         src/Visualization/TreeCanvas.cpp
         src/Visualization/WindowManager.cpp
@@ -123,6 +124,7 @@ if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
         OpenGL::GL
     )
     if(WIN32)
+        target_sources(arboris PRIVATE src/App/arboris.rc)
         target_link_libraries(arboris PRIVATE gdi32 user32 shell32)
     endif()
     arboris_apply_warnings(arboris)

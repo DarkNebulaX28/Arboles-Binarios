@@ -55,6 +55,7 @@
 		<Unit filename="src/App/CliOptions.hpp" />
 		<Unit filename="src/App/CommandParser.cpp" />
 		<Unit filename="src/App/CommandParser.hpp" />
+		<Unit filename="src/App/arboris.rc" />
 		<Unit filename="src/App/main.cpp" />
 		<Unit filename="src/InputValidation/InputValidator.cpp" />
 		<Unit filename="src/InputValidation/InputValidator.hpp" />
@@ -86,8 +87,11 @@
 		<Unit filename="src/TreeLayout/TreeLayout.hpp" />
 		<Unit filename="src/Visualization/AnimationController.cpp" />
 		<Unit filename="src/Visualization/AnimationController.hpp" />
+		<Unit filename="src/Visualization/AppIconData.hpp" />
 		<Unit filename="src/Visualization/PseudocodeModel.cpp" />
 		<Unit filename="src/Visualization/PseudocodeModel.hpp" />
+		<Unit filename="src/Visualization/SplashIntro.cpp" />
+		<Unit filename="src/Visualization/SplashIntro.hpp" />
 		<Unit filename="src/Visualization/ThemePalette.cpp" />
 		<Unit filename="src/Visualization/ThemePalette.hpp" />
 		<Unit filename="src/Visualization/TreeCanvas.cpp" />
