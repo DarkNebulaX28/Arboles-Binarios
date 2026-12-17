@@ -22,8 +22,15 @@ obj/
 
 # Cachés y configuración local de IDEs
 .vs/
-.vscode/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
 .idea/
 .cache/
 compile_commands.json
 CMakeUserPresets.json
+
+# Exportaciones temporales de prueba
+/arbol.svg

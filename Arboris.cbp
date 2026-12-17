@@ -7,8 +7,8 @@
 		<Option pch_mode="2" />
 		<Option compiler="gcc" />
 		<MakeCommands>
-			<Build command="cmake --build build" />
-			<CompileFile command="cmake --build build" />
+			<Build command="cmake --build build --parallel" />
+			<CompileFile command="cmake --build build --parallel" />
 			<Clean command="cmake --build build --target clean" />
 			<DistClean command="cmake --build build --target clean" />
 		</MakeCommands>
@@ -19,8 +19,8 @@
 				<Option type="1" />
 				<Option compiler="gcc" />
 				<MakeCommands>
-					<Build command="cmake --build build" />
-					<CompileFile command="cmake --build build" />
+					<Build command="cmake --build build --parallel" />
+					<CompileFile command="cmake --build build --parallel" />
 					<Clean command="cmake --build build --target clean" />
 					<DistClean command="cmake --build build --target clean" />
 				</MakeCommands>
@@ -31,8 +31,8 @@
 				<Option type="1" />
 				<Option compiler="gcc" />
 				<MakeCommands>
-					<Build command="cmake --build build" />
-					<CompileFile command="cmake --build build" />
+					<Build command="cmake --build build --parallel" />
+					<CompileFile command="cmake --build build --parallel" />
 					<Clean command="cmake --build build --target clean" />
 					<DistClean command="cmake --build build --target clean" />
 				</MakeCommands>
@@ -43,8 +43,8 @@
 				<Option type="1" />
 				<Option compiler="gcc" />
 				<MakeCommands>
-					<Build command="cmake --build build --target arboris_tests" />
-					<CompileFile command="cmake --build build --target arboris_tests" />
+					<Build command="cmake --build build --target arboris_tests --parallel" />
+					<CompileFile command="cmake --build build --target arboris_tests --parallel" />
 					<Clean command="cmake --build build --target clean" />
 					<DistClean command="cmake --build build --target clean" />
 				</MakeCommands>

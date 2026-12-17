@@ -1,0 +1,94 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "default-release",
+      "displayName": "Release Optimizado (RelWithDebInfo)",
+      "description": "Configura Arboris con optimizaciones y simbolos de depuracion.",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "ARBORIS_BUILD_TESTS": "ON",
+        "ARBORIS_BUILD_GUI": "ON"
+      }
+    },
+    {
+      "name": "default-debug",
+      "displayName": "Debug (Aserciones activas)",
+      "description": "Configura Arboris en modo Debug para desarrollo y depuracion.",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ARBORIS_BUILD_TESTS": "ON",
+        "ARBORIS_BUILD_GUI": "ON"
+      }
+    },
+    {
+      "name": "msys2-ucrt64-release",
+      "displayName": "Windows MSYS2 UCRT64 (Ninja - RelWithDebInfo)",
+      "description": "Usa GCC/Ninja de C:/msys64/ucrt64/bin en modo optimizado.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "ARBORIS_BUILD_TESTS": "ON",
+        "ARBORIS_BUILD_GUI": "ON"
+      },
+      "environment": {
+        "PATH": "C:/msys64/ucrt64/bin;$penv{PATH}"
+      }
+    },
+    {
+      "name": "msys2-ucrt64-debug",
+      "displayName": "Windows MSYS2 UCRT64 (Ninja - Debug)",
+      "description": "Usa GCC/Ninja de C:/msys64/ucrt64/bin en modo Debug.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ARBORIS_BUILD_TESTS": "ON",
+        "ARBORIS_BUILD_GUI": "ON"
+      },
+      "environment": {
+        "PATH": "C:/msys64/ucrt64/bin;$penv{PATH}"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "arboris-release",
+      "configurePreset": "default-release",
+      "targets": [
+        "arboris"
+      ]
+    },
+    {
+      "name": "arboris-debug",
+      "configurePreset": "default-debug",
+      "targets": [
+        "arboris"
+      ]
+    },
+    {
+      "name": "arboris-tests",
+      "configurePreset": "default-debug",
+      "targets": [
+        "arboris_tests"
+      ]
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "ctest-all",
+      "configurePreset": "default-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Arboris: Configurar CMake",
+      "type": "shell",
+      "windows": {
+        "command": "cmake -S . -B build -G \"Ninja\" -DCMAKE_BUILD_TYPE=RelWithDebInfo",
+        "options": {
+          "env": {
+            "PATH": "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+          }
+        }
+      },
+      "linux": {
+        "command": "cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo"
+      },
+      "osx": {
+        "command": "cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Arboris: Compilar",
+      "type": "shell",
+      "command": "cmake --build build --parallel",
+      "windows": {
+        "options": {
+          "env": {
+            "PATH": "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+          }
+        }
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Arboris: Ejecutar Pruebas (CTest)",
+      "type": "shell",
+      "command": "ctest --test-dir build --output-on-failure",
+      "windows": {
+        "options": {
+          "env": {
+            "PATH": "C:\\msys64\\ucrt64\\bin;${env:PATH}"
+          }
+        }
+      },
+      "dependsOn": [
+        "Arboris: Compilar"
+      ],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}
