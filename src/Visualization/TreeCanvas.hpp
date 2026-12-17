@@ -11,11 +11,12 @@
 
 namespace arboris {
 
-/// Lienzo 2D interactivo en ImDrawList con curvas Bezier, puntos, pan, zoom e interpolacion.
+/// Lienzo 2D interactivo con camara suave, pop-in spring, ripples, glow y flujo en curvas Bezier.
 class TreeCanvas {
 public:
     void syncLayout(const BinaryNode* root, float speedMultiplier = 1.0f);
     void updateAnimation(float deltaSeconds);
+    void triggerRipple(int key, ImU32 color, float duration = 0.58f);
 
     void centerView(const ImVec2& canvasSize);
     void zoomIn(const ImVec2& canvasSize);
@@ -42,26 +43,43 @@ private:
         float currentY = 0.0f;
         float targetX = 0.0f;
         float targetY = 0.0f;
+        float spawnT = 1.0f;
+        float hoverT = 0.0f;
     };
 
-    bool findAnimatedPos(int key, float& outX, float& outY) const noexcept;
+    struct NodeRipple {
+        int key = 0;
+        float age = 0.0f;
+        float duration = 0.58f;
+        ImU32 color = 0;
+    };
+
+    bool findAnimatedPos(int key, float& outX, float& outY, float& outSpawnT, float& outHoverT) const noexcept;
+    void setNodeHover(int key, bool hovered, float dt) noexcept;
     void zoomAroundCenter(float factor, const ImVec2& canvasSize);
     void drawDotGrid(ImDrawList* drawList,
                      const ImVec2& origin,
                      const ImVec2& size,
                      ImU32 dotColor) const;
 
-    TreeLayout layoutEngine_{74.0f, 94.0f};
+    TreeLayout layoutEngine_{76.0f, 98.0f};
     DynamicArray<FlatLayoutNode> targetNodes_;
     DynamicArray<AnimatedNodePos> animatedPositions_;
+    DynamicArray<NodeRipple> ripples_;
 
     float panX_ = 0.0f;
-    float panY_ = 80.0f;
+    float panY_ = 90.0f;
     float zoom_ = 1.0f;
+    float targetPanX_ = 0.0f;
+    float targetPanY_ = 90.0f;
+    float targetZoom_ = 1.0f;
     bool needsInitialCenter_ = true;
 
     float transitionElapsed_ = 1.0f;
     float transitionDuration_ = 0.32f;
+
+    std::size_t lastStepTracked_ = static_cast<std::size_t>(-1);
+    const AnimationStep* lastStepPtr_ = nullptr;
 
     bool hasSelectedKey_ = false;
     int selectedKey_ = 0;
