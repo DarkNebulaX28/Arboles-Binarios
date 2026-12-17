@@ -102,9 +102,11 @@ if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
     add_executable(arboris
         src/App/main.cpp
         src/App/CliOptions.cpp
+        src/App/CommandParser.cpp
         src/Visualization/ThemePalette.cpp
         src/Visualization/UiIcons.cpp
         src/Visualization/UiComponents.cpp
+        src/Visualization/PseudocodeModel.cpp
         src/Visualization/AnimationController.cpp
         src/Visualization/TreeCanvas.cpp
         src/Visualization/WindowManager.cpp
@@ -146,6 +148,7 @@ if(ARBORIS_BUILD_TESTS)
 
     add_executable(arboris_tests
         src/App/CliOptions.cpp
+        src/App/CommandParser.cpp
         tests/TreeCore/StructuresTests.cpp
         tests/TreeCore/BinaryNodeTests.cpp
         tests/TreeCore/BinarySearchTreeTests.cpp
@@ -156,6 +159,7 @@ if(ARBORIS_BUILD_TESTS)
         tests/InputValidation/InputValidatorTests.cpp
         tests/Persistence/PersistenceTests.cpp
         tests/App/CliOptionsTests.cpp
+        tests/App/CommandParserTests.cpp
     )
     target_link_libraries(arboris_tests PRIVATE
         arboris_core
