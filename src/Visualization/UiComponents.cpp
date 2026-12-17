@@ -98,11 +98,16 @@ void resolveButtonColors(ButtonVariant variant,
 
 } // namespace
 
-void ToastState::show(const std::string& msg, bool err) {
+void ToastState::show(const std::string& msg, ToastKind toastKind) {
     message = msg;
-    isError = err;
+    kind = toastKind;
+    duration = (toastKind == ToastKind::Error) ? 6.5f : (toastKind == ToastKind::Info ? 4.5f : 4.0f);
     timer = duration;
     visible = true;
+}
+
+void ToastState::show(const std::string& msg, bool err) {
+    show(msg, err ? ToastKind::Error : ToastKind::Success);
 }
 
 void ToastState::update(float dt) {
@@ -532,31 +537,56 @@ void renderToastOverlay(ToastState& toast,
     }
 
     const ImVec2 txtSize = ImGui::CalcTextSize(toast.message.c_str());
-    const float maxW = canvasSize.x * 0.62f;
-    const float pillW = (txtSize.x + 42.0f < maxW) ? (txtSize.x + 42.0f) : maxW;
-    const float pillH = 30.0f;
+    const float maxW = canvasSize.x * 0.72f;
+    const float pillW = (txtSize.x + 68.0f < maxW) ? (txtSize.x + 68.0f) : maxW;
+    const float pillH = 34.0f;
 
     const float slideOffset = (1.0f - toast.animT) * -14.0f;
     const ImVec2 pos(canvasPos.x + (canvasSize.x - pillW) * 0.5f,
                      canvasPos.y + 14.0f + slideOffset);
 
     ImDrawList* drawList = ImGui::GetWindowDrawList();
-    const int alphaBg = static_cast<int>(236.0f * toast.animT);
+    const int alphaBg = static_cast<int>(242.0f * toast.animT);
     const int alphaFg = static_cast<int>(255.0f * toast.animT);
-    const ImU32 accent = toast.isError ? colors.stateImbalanced : colors.stateComparing;
+    ImU32 accent = colors.stateComparing;
+    IconKind icon = IconKind::Alert;
+    if (toast.kind == ToastKind::Error) {
+        accent = colors.stateImbalanced;
+        icon = IconKind::Alert;
+    } else if (toast.kind == ToastKind::Success) {
+        accent = colors.stateFound;
+        icon = IconKind::Check;
+    }
 
-    drawList->AddRectFilled(
-        pos, ImVec2(pos.x + pillW, pos.y + pillH), withAlpha(colors.hudBg, alphaBg), 8.0f);
+    const ImU32 bgColor =
+        (toast.kind == ToastKind::Error) ? withAlpha(IM_COL32(55, 18, 24, 255), alphaBg) : withAlpha(colors.hudBg, alphaBg);
+
+    drawList->AddRectFilled(pos, ImVec2(pos.x + pillW, pos.y + pillH), bgColor, 8.0f);
     drawList->AddRect(
-        pos, ImVec2(pos.x + pillW, pos.y + pillH), withAlpha(accent, static_cast<int>(130 * toast.animT)), 8.0f, 0, 1.0f);
-    drawList->AddCircleFilled(
-        ImVec2(pos.x + 14.0f, pos.y + pillH * 0.5f), 3.8f, withAlpha(accent, alphaFg));
+        pos, ImVec2(pos.x + pillW, pos.y + pillH), withAlpha(accent, static_cast<int>(170 * toast.animT)), 8.0f, 0, 1.2f);
+    drawVectorIcon(
+        drawList, icon, ImVec2(pos.x + 17.0f, pos.y + pillH * 0.5f), 14.0f, withAlpha(accent, alphaFg));
 
-    drawList->PushClipRect(ImVec2(pos.x + 22.0f, pos.y), ImVec2(pos.x + pillW - 10.0f, pos.y + pillH), true);
-    drawList->AddText(ImVec2(pos.x + 24.0f, pos.y + (pillH - txtSize.y) * 0.5f),
-                      withAlpha(toast.isError ? colors.stateImbalanced : accent, alphaFg),
+    const ImU32 textCol =
+        (toast.kind == ToastKind::Error) ? withAlpha(IM_COL32(254, 205, 211, 255), alphaFg) : withAlpha(colors.textPrimary, alphaFg);
+    drawList->PushClipRect(ImVec2(pos.x + 30.0f, pos.y), ImVec2(pos.x + pillW - 32.0f, pos.y + pillH), true);
+    drawList->AddText(ImVec2(pos.x + 32.0f, pos.y + (pillH - txtSize.y) * 0.5f),
+                      textCol,
                       toast.message.c_str());
     drawList->PopClipRect();
+
+    // Boton cerrar manual
+    const ImVec2 closePos(pos.x + pillW - 26.0f, pos.y + (pillH - 20.0f) * 0.5f);
+    ImGui::SetCursorScreenPos(closePos);
+    if (ImGui::InvisibleButton("##DismissToastBtn", ImVec2(20.0f, 20.0f))) {
+        toast.dismiss();
+    }
+    const bool closeHovered = ImGui::IsItemHovered();
+    drawVectorIcon(drawList,
+                   IconKind::Close,
+                   ImVec2(closePos.x + 10.0f, closePos.y + 10.0f),
+                   10.0f,
+                   withAlpha(closeHovered ? colors.textPrimary : colors.textSecondary, alphaFg));
 
     if (fonts.monoSmall != nullptr) {
         ImGui::PopFont();

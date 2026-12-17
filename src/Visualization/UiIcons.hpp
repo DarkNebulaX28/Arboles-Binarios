@@ -25,7 +25,14 @@ enum class IconKind {
     Folder,
     Close,
     Check,
-    Alert
+    Alert,
+    Undo,
+    Redo,
+    SplitView,
+    Code,
+    Terminal,
+    Download,
+    Route
 };
 
 /// Dibuja un icono vectorial nitido con primitivas geometricas en ImDrawList.

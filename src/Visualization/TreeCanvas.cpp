@@ -108,6 +108,15 @@ const char* rotationBadgeText(StepKind kind) noexcept {
     }
 }
 
+bool arrayContainsKey(const DynamicArray<int>& arr, int key) noexcept {
+    for (std::size_t i = 0; i < arr.size(); ++i) {
+        if (arr[i] == key) {
+            return true;
+        }
+    }
+    return false;
+}
+
 } // namespace
 
 void TreeCanvas::syncLayout(const BinaryNode* root, float speedMultiplier) {
@@ -288,7 +297,8 @@ void TreeCanvas::render(const BinarySearchTree& tree,
                         const ThemeColors& colors,
                         const FontSet& fonts,
                         const ImVec2& canvasPos,
-                        const ImVec2& canvasSize) {
+                        const ImVec2& canvasSize,
+                        const char* canvasId) {
     if (needsInitialCenter_ && canvasSize.x > 1.0f && canvasSize.y > 1.0f) {
         centerView(canvasSize);
     }
@@ -301,7 +311,7 @@ void TreeCanvas::render(const BinarySearchTree& tree,
     drawDotGrid(drawList, canvasPos, canvasSize, colors.dotGridColor);
 
     ImGui::SetCursorScreenPos(canvasPos);
-    ImGui::InvisibleButton("##ArborisCanvasArea",
+    ImGui::InvisibleButton(canvasId,
                            canvasSize,
                            ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight);
     const bool isHovered = ImGui::IsItemHovered();
@@ -386,6 +396,9 @@ void TreeCanvas::render(const BinarySearchTree& tree,
         const ImVec2 cp1(pScreen.x, pScreen.y + dy);
         const ImVec2 cp2(cScreen.x, cScreen.y - dy);
 
+        const bool edgeOnPath =
+            !highlightedPath_.isEmpty() && arrayContainsKey(highlightedPath_, node.key) &&
+            arrayContainsKey(highlightedPath_, node.parentKey);
         const bool edgeActive =
             activeStep != nullptr && activeStep->primaryKey == node.key &&
             (activeStep->kind == StepKind::CompareKey || activeStep->kind == StepKind::VisitNode ||
@@ -402,6 +415,9 @@ void TreeCanvas::render(const BinarySearchTree& tree,
             const ImVec2 spark = evalBezierCubic(pScreen, cp1, cp2, cScreen, flowT);
             drawList->AddCircleFilled(spark, 6.0f, withAlpha(glowCol, 70));
             drawList->AddCircleFilled(spark, 3.0f, glowCol);
+        } else if (edgeOnPath) {
+            drawList->AddBezierCubic(pScreen, cp1, cp2, cScreen, withAlpha(colors.stateFrontier, 70), 6.0f);
+            drawList->AddBezierCubic(pScreen, cp1, cp2, cScreen, colors.stateFrontier, 2.8f);
         } else {
             const float edgeWidth = 1.6f * (zoom_ > 0.7f ? zoom_ : 0.7f);
             drawList->AddBezierCubic(pScreen, cp1, cp2, cScreen, colors.edgeNormal, edgeWidth);
@@ -430,6 +446,9 @@ void TreeCanvas::render(const BinarySearchTree& tree,
     const bool clickedCanvas =
         isHovered && ImGui::IsMouseReleased(ImGuiMouseButton_Left) &&
         !ImGui::IsMouseDragging(ImGuiMouseButton_Left, 3.0f);
+    const bool rightClickedCanvas =
+        isHovered && ImGui::IsMouseReleased(ImGuiMouseButton_Right) &&
+        !ImGui::IsMouseDragging(ImGuiMouseButton_Right, 3.0f);
 
     bool hasHoveredNode = false;
     FlatLayoutNode hoveredNodeInfo{};
@@ -458,6 +477,12 @@ void TreeCanvas::render(const BinarySearchTree& tree,
             if (clickedCanvas) {
                 hasSelectedKey_ = true;
                 selectedKey_ = node.key;
+            }
+            if (rightClickedCanvas) {
+                hasSelectedKey_ = true;
+                selectedKey_ = node.key;
+                hasRightClickedKey_ = true;
+                rightClickedKey_ = node.key;
             }
         }
 
@@ -493,6 +518,21 @@ void TreeCanvas::render(const BinarySearchTree& tree,
         if (animation.isKeyInFrontier(node.key)) {
             borderColor = colors.stateFrontier;
             dashedRing = true;
+        }
+
+        if (!highlightedSubtree_.isEmpty() && arrayContainsKey(highlightedSubtree_, node.key)) {
+            borderColor = colors.accentBright;
+            borderThickness = 2.4f;
+            hasGlow = true;
+            glowColor = colors.accentPrimary;
+        }
+
+        if (!highlightedPath_.isEmpty() && arrayContainsKey(highlightedPath_, node.key)) {
+            const bool isLca = hasLcaHighlight_ && (node.key == lcaHighlightKey_);
+            borderColor = isLca ? colors.stateFound : colors.stateFrontier;
+            doubleRing = isLca;
+            hasGlow = true;
+            glowColor = borderColor;
         }
 
         bool isPrimaryActive = false;
@@ -685,6 +725,33 @@ void TreeCanvas::render(const BinarySearchTree& tree,
     }
 
     drawList->PopClipRect();
+}
+
+void TreeCanvas::setHighlightedPath(const DynamicArray<int>& pathKeys,
+                                    int lcaKey,
+                                    bool hasLca) {
+    highlightedPath_ = pathKeys;
+    lcaHighlightKey_ = lcaKey;
+    hasLcaHighlight_ = hasLca;
+}
+
+void TreeCanvas::setHighlightedSubtree(const DynamicArray<int>& subtreeKeys) {
+    highlightedSubtree_ = subtreeKeys;
+}
+
+void TreeCanvas::clearHighlights() noexcept {
+    highlightedPath_.clear();
+    highlightedSubtree_.clear();
+    hasLcaHighlight_ = false;
+}
+
+bool TreeCanvas::consumeRightClickedNode(int& outKey) noexcept {
+    if (!hasRightClickedKey_) {
+        return false;
+    }
+    outKey = rightClickedKey_;
+    hasRightClickedKey_ = false;
+    return true;
 }
 
 bool TreeCanvas::hasSelectedKey() const noexcept {
