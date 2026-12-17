@@ -416,8 +416,8 @@ void TreeCanvas::render(const BinarySearchTree& tree,
 
         // Pildora compacta h | FE debajo del nodo
         if (zoom_ >= 0.58f) {
-            if (fonts.small != nullptr) {
-                ImGui::PushFont(fonts.small);
+            if (fonts.monoSmall != nullptr) {
+                ImGui::PushFont(fonts.monoSmall);
             }
             char metaText[48];
             std::snprintf(metaText,
@@ -441,7 +441,7 @@ void TreeCanvas::render(const BinarySearchTree& tree,
                 ImVec2(pillMin.x + 6.0f, pillMin.y + 2.0f),
                 imbalancedInBst ? colors.stateImbalanced : colors.textSecondary,
                 metaText);
-            if (fonts.small != nullptr) {
+            if (fonts.monoSmall != nullptr) {
                 ImGui::PopFont();
             }
         }

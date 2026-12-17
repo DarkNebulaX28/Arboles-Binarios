@@ -231,11 +231,10 @@ void WindowManager::renderTopBar(float width, float height, const ImVec2& pos) {
 
     // Marca con isotipo vectorial
     const ImVec2 iconPos = ImGui::GetCursorScreenPos();
-    drawBrandIcon(ImGui::GetWindowDrawList(),
-                  ImVec2(iconPos.x, iconPos.y + 3.0f),
-                  26.0f,
-                  colors.accentPrimary,
-                  colors.nodeFill);
+    drawBrandBadge(ImGui::GetWindowDrawList(),
+                   ImVec2(iconPos.x, iconPos.y + 2.0f),
+                   28.0f,
+                   colors);
     ImGui::Dummy(ImVec2(30.0f, 26.0f));
     ImGui::SameLine(0.0f, 8.0f);
 
