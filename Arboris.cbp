@@ -69,6 +69,8 @@
 		<Unit filename="src/TreeCore/Events/AnimationEvents.hpp" />
 		<Unit filename="src/TreeCore/GraphSearch/GraphSearch.cpp" />
 		<Unit filename="src/TreeCore/GraphSearch/GraphSearch.hpp" />
+		<Unit filename="src/TreeCore/History/TreeHistory.cpp" />
+		<Unit filename="src/TreeCore/History/TreeHistory.hpp" />
 		<Unit filename="src/TreeCore/Nodes/BinaryNode.cpp" />
 		<Unit filename="src/TreeCore/Nodes/BinaryNode.hpp" />
 		<Unit filename="src/TreeCore/Structures/DynamicArray.hpp" />
@@ -98,6 +100,7 @@
 		<Unit filename="tests/TreeCore/BinarySearchTreeTests.cpp" />
 		<Unit filename="tests/TreeCore/StructuresTests.cpp" />
 		<Unit filename="tests/TreeCore/TraversalsAndSearchTests.cpp" />
+		<Unit filename="tests/TreeCore/TreeHistoryTests.cpp" />
 		<Unit filename="tests/TreeLayout/TreeLayoutTests.cpp" />
 		<Extensions />
 	</Project>

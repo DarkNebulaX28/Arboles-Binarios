@@ -25,6 +25,7 @@ add_library(arboris_core STATIC
     src/TreeCore/BinarySearchTree/BinarySearchTree.cpp
     src/TreeCore/Traversals/TreeTraversals.cpp
     src/TreeCore/GraphSearch/GraphSearch.cpp
+    src/TreeCore/History/TreeHistory.cpp
     src/InputValidation/InputValidator.cpp
 )
 target_include_directories(arboris_core PUBLIC
@@ -149,6 +150,7 @@ if(ARBORIS_BUILD_TESTS)
         tests/TreeCore/BinarySearchTreeTests.cpp
         tests/TreeCore/AvlBalancingTests.cpp
         tests/TreeCore/TraversalsAndSearchTests.cpp
+        tests/TreeCore/TreeHistoryTests.cpp
         tests/TreeLayout/TreeLayoutTests.cpp
         tests/InputValidation/InputValidatorTests.cpp
         tests/Persistence/PersistenceTests.cpp
