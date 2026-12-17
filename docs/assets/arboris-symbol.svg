@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"
+     role="img" aria-labelledby="arboris-color-title">
+  <title id="arboris-color-title">Arboris logo</title>
+  <g id="symbol">
+    <!-- AVL orbital rotation crown arc + tangent-aligned wedge (Amber) -->
+    <path fill="none" stroke="#F59E0B" stroke-width="9" stroke-linecap="round"
+          d="M 96.82 45 A 36 36 0 0 1 159.18 45"/>
+    <polygon fill="#F59E0B" points="164.5,53.5 149.5,48.5 162.5,37.0"/>
+
+    <!-- Primary upper branches (Emerald) -->
+    <path fill="none" stroke="#10B981" stroke-width="14" stroke-linecap="round"
+          d="M 118.16 76.86 C 103 96, 94 107, 83.26 125.96"/>
+    <path fill="none" stroke="#10B981" stroke-width="14" stroke-linecap="round"
+          d="M 137.84 76.86 C 153 96, 162 107, 172.74 125.96"/>
+
+    <!-- Equilibrium crossbar (Emerald) + central FE=0 diamond fulcrum (Amber) -->
+    <rect fill="#10B981" x="91" y="134" width="74" height="10" rx="2"/>
+    <polygon fill="#F59E0B" points="128,124 143,139 128,154 113,139"/>
+
+    <!-- Lower binary sub-branches (Cyan) -->
+    <path fill="none" stroke="#06B6D4" stroke-width="12" stroke-linecap="round"
+          d="M 65.8 153.9 C 54 175, 47 189, 36 213"/>
+    <path fill="none" stroke="#06B6D4" stroke-width="12" stroke-linecap="round"
+          d="M 82.2 153.9 C 90 175, 94 189, 98 213"/>
+    <path fill="none" stroke="#06B6D4" stroke-width="12" stroke-linecap="round"
+          d="M 173.8 153.9 C 166 175, 162 189, 158 213"/>
+    <path fill="none" stroke="#06B6D4" stroke-width="12" stroke-linecap="round"
+          d="M 190.2 153.9 C 202 175, 209 189, 220 213"/>
+
+    <!-- Root & mid-level node rings (Emerald) -->
+    <path fill="#10B981" fill-rule="evenodd"
+          d="M 128 41 A 22 22 0 1 1 127.99 41 Z M 128 53 A 10 10 0 1 0 128.01 53 Z"/>
+    <path fill="#10B981" fill-rule="evenodd"
+          d="M 74 119 A 20 20 0 1 1 73.99 119 Z M 74 130.5 A 8.5 8.5 0 1 0 74.01 130.5 Z"/>
+    <path fill="#10B981" fill-rule="evenodd"
+          d="M 182 119 A 20 20 0 1 1 181.99 119 Z M 182 130.5 A 8.5 8.5 0 1 0 182.01 130.5 Z"/>
+
+    <!-- Four balanced leaf nodes (Cyan) -->
+    <circle fill="#06B6D4" cx="36" cy="213" r="15"/>
+    <circle fill="#06B6D4" cx="98" cy="213" r="15"/>
+    <circle fill="#06B6D4" cx="158" cy="213" r="15"/>
+    <circle fill="#06B6D4" cx="220" cy="213" r="15"/>
+  </g>
+</svg>

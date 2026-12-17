@@ -1,18 +1,308 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="96" height="96" role="img" aria-label="Arboris Logo">
-  <rect x="6" y="6" width="108" height="108" rx="24" fill="#0F172A" stroke="#334155" stroke-width="2" />
-  <g stroke="#64748B" stroke-width="3" stroke-linecap="round">
-    <line x1="60" y1="32" x2="36" y2="58" />
-    <line x1="60" y1="32" x2="84" y2="58" />
-    <line x1="36" y1="58" x2="22" y2="88" />
-    <line x1="36" y1="58" x2="50" y2="88" />
-    <line x1="84" y1="58" x2="70" y2="88" />
-    <line x1="84" y1="58" x2="98" y2="88" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"
+     role="img" aria-labelledby="arboris-detailed-title">
+  <title id="arboris-detailed-title">Arboris Logo Detallado</title>
+  <defs>
+    <!-- Squircle surface & bevel gradients -->
+    <radialGradient id="bg-squircle" cx="50%" cy="30%" r="74%" fx="50%" fy="22%">
+      <stop offset="0%" stop-color="#1B2536"/>
+      <stop offset="52%" stop-color="#0E141D"/>
+      <stop offset="100%" stop-color="#06080C"/>
+    </radialGradient>
+
+    <linearGradient id="bevel-border" x1="12%" y1="4%" x2="88%" y2="96%">
+      <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.88"/>
+      <stop offset="28%" stop-color="#10B981" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#1E293B" stop-opacity="0.9"/>
+      <stop offset="85%" stop-color="#06B6D4" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.82"/>
+    </linearGradient>
+
+    <linearGradient id="top-glass-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="28%" stop-color="#FFFFFF" stop-opacity="0.025"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Ambient back-glows -->
+    <radialGradient id="aura-emerald" cx="50%" cy="42%" r="44%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#10B981" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aura-cyan" cx="50%" cy="74%" r="42%">
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.24"/>
+      <stop offset="60%" stop-color="#06B6D4" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aura-amber" cx="50%" cy="24%" r="24%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.26"/>
+      <stop offset="60%" stop-color="#F59E0B" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Metallic & glass emblem gradients -->
+    <linearGradient id="emerald-metal" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#A7F3D0"/>
+      <stop offset="32%" stop-color="#34D399"/>
+      <stop offset="68%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+
+    <linearGradient id="cyan-metal" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#A5F3FC"/>
+      <stop offset="40%" stop-color="#22D3EE"/>
+      <stop offset="78%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#0E7490"/>
+    </linearGradient>
+
+    <linearGradient id="amber-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="42%" stop-color="#FBBF24"/>
+      <stop offset="75%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+
+    <radialGradient id="node-core-dark" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="65%" stop-color="#0B1018"/>
+      <stop offset="100%" stop-color="#05070B"/>
+    </radialGradient>
+
+    <radialGradient id="leaf-orb-3d" cx="35%" cy="30%" r="68%">
+      <stop offset="0%" stop-color="#CFFAFE"/>
+      <stop offset="22%" stop-color="#22D3EE"/>
+      <stop offset="62%" stop-color="#0891B2"/>
+      <stop offset="100%" stop-color="#082F49"/>
+    </radialGradient>
+
+    <radialGradient id="spark-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF9C3" stop-opacity="1"/>
+      <stop offset="42%" stop-color="#FBBF24" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Blueprint dot-grid pattern + radial fade mask -->
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.2" fill="#94A3B8" fill-opacity="0.28"/>
+    </pattern>
+    <radialGradient id="grid-fade" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="62%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="grid-mask">
+      <rect x="16" y="16" width="480" height="480" fill="url(#grid-fade)"/>
+    </mask>
+
+    <clipPath id="squircle-clip">
+      <rect x="16" y="16" width="480" height="480" rx="112"/>
+    </clipPath>
+
+    <!-- Filters with expanded bounds to prevent clipping -->
+    <filter id="tile-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <filter id="glow-emerald" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glow-amber" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="cast-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <!-- 1. Squircle Container -->
+  <g filter="url(#tile-shadow)">
+    <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg-squircle)"/>
   </g>
-  <circle cx="60" cy="32" r="10" fill="#3B82F6" stroke="#93C5FD" stroke-width="2" />
-  <circle cx="36" cy="58" r="8.5" fill="#6366F1" stroke="#A5B4FC" stroke-width="2" />
-  <circle cx="84" cy="58" r="8.5" fill="#10B981" stroke="#6EE7B7" stroke-width="2" />
-  <circle cx="22" cy="88" r="6.5" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.5" />
-  <circle cx="50" cy="88" r="6.5" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.5" />
-  <circle cx="70" cy="88" r="6.5" fill="#34D399" stroke="#A7F3D0" stroke-width="1.5" />
-  <circle cx="98" cy="88" r="6.5" fill="#34D399" stroke="#A7F3D0" stroke-width="1.5" />
+
+  <!-- Clipped Blueprint & Ambient Lighting inside Squircle -->
+  <g clip-path="url(#squircle-clip)">
+    <rect x="16" y="16" width="480" height="480" fill="url(#dot-grid)" mask="url(#grid-mask)"/>
+
+    <!-- Precision compass rings & architectural crosshairs -->
+    <g stroke="#64748B" stroke-opacity="0.18" fill="none">
+      <circle cx="256" cy="264" r="184" stroke-width="1.2" stroke-dasharray="3 6"/>
+      <circle cx="256" cy="264" r="124" stroke-width="1"/>
+      <line x1="256" y1="54" x2="256" y2="474" stroke-width="1"/>
+      <line x1="46" y1="264" x2="466" y2="264" stroke-width="1"/>
+      <line x1="112" y1="120" x2="400" y2="408" stroke-width="0.9" stroke-opacity="0.11"/>
+      <line x1="400" y1="120" x2="112" y2="408" stroke-width="0.9" stroke-opacity="0.11"/>
+    </g>
+
+    <!-- Ambient lighting pools -->
+    <ellipse cx="256" cy="220" rx="210" ry="180" fill="url(#aura-emerald)"/>
+    <ellipse cx="256" cy="390" rx="210" ry="130" fill="url(#aura-cyan)"/>
+    <circle cx="256" cy="126" r="118" fill="url(#aura-amber)"/>
+
+    <!-- Seamless top glass sheen (fades smoothly to 0 with no seam) -->
+    <rect x="16" y="16" width="480" height="270" fill="url(#top-glass-sheen)"/>
+  </g>
+
+  <!-- Inner recess & metallic outer bevel -->
+  <rect x="21" y="21" width="470" height="470" rx="107" fill="none" stroke="#020408" stroke-width="2" stroke-opacity="0.75"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="none" stroke="url(#bevel-border)" stroke-width="3"/>
+
+  <!-- Emblem scaled 0.92 for balanced optical breathing room -->
+  <g transform="translate(20.5 22) scale(0.92)">
+    <!-- 2. Grounded Cast Shadow beneath the Tree Emblem -->
+    <g transform="translate(0 10)" opacity="0.62" filter="url(#cast-shadow)" fill="#000000" stroke="#000000">
+      <path fill="none" stroke-width="16" stroke-linecap="round" d="M 197 94 A 68 68 0 0 1 315 94"/>
+      <path fill="none" stroke-width="24" stroke-linecap="round" d="M 237 154 C 208 190, 190 212, 168 248"/>
+      <path fill="none" stroke-width="24" stroke-linecap="round" d="M 275 154 C 304 190, 322 212, 344 248"/>
+      <rect x="182" y="267" width="148" height="18" rx="4" stroke="none"/>
+      <polygon points="256,248 284,276 256,304 228,276" stroke="none"/>
+      <path fill="none" stroke-width="20" stroke-linecap="round" d="M 134 305 C 114 342, 102 368, 84 404"/>
+      <path fill="none" stroke-width="20" stroke-linecap="round" d="M 166 305 C 180 342, 189 368, 198 404"/>
+      <path fill="none" stroke-width="20" stroke-linecap="round" d="M 346 305 C 332 342, 323 368, 314 404"/>
+      <path fill="none" stroke-width="20" stroke-linecap="round" d="M 378 305 C 398 342, 410 368, 428 404"/>
+      <circle cx="256" cy="128" r="42" stroke="none"/>
+      <circle cx="150" cy="276" r="36" stroke="none"/>
+      <circle cx="362" cy="276" r="36" stroke="none"/>
+      <circle cx="84" cy="404" r="28" stroke="none"/>
+      <circle cx="198" cy="404" r="28" stroke="none"/>
+      <circle cx="314" cy="404" r="28" stroke="none"/>
+      <circle cx="428" cy="404" r="28" stroke="none"/>
+    </g>
+
+    <!-- 3. Luminous Bezier Branches -->
+    <g filter="url(#glow-cyan)" opacity="0.55">
+      <path fill="none" stroke="#06B6D4" stroke-width="20" stroke-linecap="round" d="M 134 305 C 114 342, 102 368, 84 404"/>
+      <path fill="none" stroke="#06B6D4" stroke-width="20" stroke-linecap="round" d="M 166 305 C 180 342, 189 368, 198 404"/>
+      <path fill="none" stroke="#06B6D4" stroke-width="20" stroke-linecap="round" d="M 346 305 C 332 342, 323 368, 314 404"/>
+      <path fill="none" stroke="#06B6D4" stroke-width="20" stroke-linecap="round" d="M 378 305 C 398 342, 410 368, 428 404"/>
+    </g>
+    <g>
+      <path fill="none" stroke="url(#cyan-metal)" stroke-width="20" stroke-linecap="round" d="M 134 305 C 114 342, 102 368, 84 404"/>
+      <path fill="none" stroke="url(#cyan-metal)" stroke-width="20" stroke-linecap="round" d="M 166 305 C 180 342, 189 368, 198 404"/>
+      <path fill="none" stroke="url(#cyan-metal)" stroke-width="20" stroke-linecap="round" d="M 346 305 C 332 342, 323 368, 314 404"/>
+      <path fill="none" stroke="url(#cyan-metal)" stroke-width="20" stroke-linecap="round" d="M 378 305 C 398 342, 410 368, 428 404"/>
+      <path fill="none" stroke="#CFFAFE" stroke-width="3.2" stroke-linecap="round" opacity="0.68" d="M 134 305 C 114 342, 102 368, 84 404"/>
+      <path fill="none" stroke="#CFFAFE" stroke-width="3.2" stroke-linecap="round" opacity="0.68" d="M 166 305 C 180 342, 189 368, 198 404"/>
+      <path fill="none" stroke="#CFFAFE" stroke-width="3.2" stroke-linecap="round" opacity="0.68" d="M 346 305 C 332 342, 323 368, 314 404"/>
+      <path fill="none" stroke="#CFFAFE" stroke-width="3.2" stroke-linecap="round" opacity="0.68" d="M 378 305 C 398 342, 410 368, 428 404"/>
+    </g>
+
+    <g filter="url(#glow-emerald)" opacity="0.55">
+      <path fill="none" stroke="#10B981" stroke-width="24" stroke-linecap="round" d="M 237 154 C 208 190, 190 212, 168 248"/>
+      <path fill="none" stroke="#10B981" stroke-width="24" stroke-linecap="round" d="M 275 154 C 304 190, 322 212, 344 248"/>
+      <rect x="182" y="267" width="148" height="18" rx="4" fill="#10B981"/>
+    </g>
+    <g>
+      <path fill="none" stroke="url(#emerald-metal)" stroke-width="24" stroke-linecap="round" d="M 237 154 C 208 190, 190 212, 168 248"/>
+      <path fill="none" stroke="url(#emerald-metal)" stroke-width="24" stroke-linecap="round" d="M 275 154 C 304 190, 322 212, 344 248"/>
+      <rect x="182" y="267" width="148" height="18" rx="4" fill="url(#emerald-metal)"/>
+      <path fill="none" stroke="#D1FAE5" stroke-width="3.6" stroke-linecap="round" opacity="0.72" d="M 237 154 C 208 190, 190 212, 168 248"/>
+      <path fill="none" stroke="#D1FAE5" stroke-width="3.6" stroke-linecap="round" opacity="0.72" d="M 275 154 C 304 190, 322 212, 344 248"/>
+      <line x1="186" y1="274" x2="326" y2="274" stroke="#D1FAE5" stroke-width="2.4" stroke-linecap="round" opacity="0.62"/>
+    </g>
+
+    <!-- 4. AVL Orbital Rotation Crown (Amber Gold) -->
+    <g filter="url(#glow-amber)" opacity="0.72">
+      <path fill="none" stroke="#F59E0B" stroke-width="14" stroke-linecap="round" d="M 197 94 A 68 68 0 0 1 315 94"/>
+      <polygon fill="#F59E0B" points="325,109 298,100 321,79"/>
+    </g>
+    <g>
+      <path fill="none" stroke="url(#amber-metal)" stroke-width="14" stroke-linecap="round" d="M 197 94 A 68 68 0 0 1 315 94"/>
+      <path fill="none" stroke="#FEF9C3" stroke-width="2.5" stroke-linecap="round" opacity="0.75" d="M 203 87 A 68 68 0 0 1 306 85"/>
+      <polygon fill="url(#amber-metal)" points="325,109 298,100 321,79"/>
+      <!-- Centered luminous spark along the arc -->
+      <circle cx="217" cy="72.3" r="14" fill="url(#spark-glow)"/>
+      <circle cx="217" cy="72.3" r="4.5" fill="#FEFCE8"/>
+    </g>
+
+    <!-- 5. 3D Faceted Golden FE=0 Equilibrium Diamond -->
+    <g filter="url(#glow-amber)" opacity="0.65">
+      <polygon fill="#F59E0B" points="256,248 284,276 256,304 228,276"/>
+    </g>
+    <g>
+      <polygon fill="#FEF08A" points="256,248 256,276 228,276"/>
+      <polygon fill="#FBBF24" points="256,248 284,276 256,276"/>
+      <polygon fill="#D97706" points="228,276 256,276 256,304"/>
+      <polygon fill="#B45309" points="284,276 256,304 256,276"/>
+      <polyline fill="none" stroke="#FEFCE8" stroke-width="1.8" stroke-opacity="0.85" points="229,275 256,248 283,275"/>
+    </g>
+
+    <!-- 6. Root & Mid-Tier 3D Glass Rings (with soft ambient occlusion seating) -->
+    <g filter="url(#glow-emerald)" opacity="0.5">
+      <circle cx="256" cy="128" r="42" fill="none" stroke="#10B981" stroke-width="12"/>
+    </g>
+    <g>
+      <circle cx="256" cy="128" r="45" fill="none" stroke="#042F2E" stroke-width="4" stroke-opacity="0.55"/>
+      <circle cx="256" cy="128" r="42" fill="url(#emerald-metal)"/>
+      <circle cx="256" cy="128" r="22" fill="url(#node-core-dark)"/>
+      <circle cx="256" cy="128" r="22" fill="none" stroke="#34D399" stroke-width="2" stroke-opacity="0.72"/>
+      <circle cx="256" cy="128" r="41" fill="none" stroke="#D1FAE5" stroke-width="1.6" stroke-opacity="0.68"/>
+      <path d="M 224 114 A 34 34 0 0 1 282 103" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-opacity="0.45"/>
+      <circle cx="256" cy="128" r="6" fill="#34D399" fill-opacity="0.88"/>
+      <circle cx="254.5" cy="126.5" r="2" fill="#ECFDF5"/>
+    </g>
+
+    <g>
+      <circle cx="150" cy="276" r="39" fill="none" stroke="#042F2E" stroke-width="3.5" stroke-opacity="0.55"/>
+      <circle cx="150" cy="276" r="36" fill="url(#emerald-metal)"/>
+      <circle cx="150" cy="276" r="18" fill="url(#node-core-dark)"/>
+      <circle cx="150" cy="276" r="18" fill="none" stroke="#34D399" stroke-width="1.8" stroke-opacity="0.68"/>
+      <circle cx="150" cy="276" r="35" fill="none" stroke="#D1FAE5" stroke-width="1.4" stroke-opacity="0.58"/>
+      <path d="M 123 263 A 29 29 0 0 1 171 254" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.42"/>
+      <circle cx="150" cy="276" r="4.2" fill="#34D399" fill-opacity="0.78"/>
+    </g>
+
+    <g>
+      <circle cx="362" cy="276" r="39" fill="none" stroke="#042F2E" stroke-width="3.5" stroke-opacity="0.55"/>
+      <circle cx="362" cy="276" r="36" fill="url(#emerald-metal)"/>
+      <circle cx="362" cy="276" r="18" fill="url(#node-core-dark)"/>
+      <circle cx="362" cy="276" r="18" fill="none" stroke="#34D399" stroke-width="1.8" stroke-opacity="0.68"/>
+      <circle cx="362" cy="276" r="35" fill="none" stroke="#D1FAE5" stroke-width="1.4" stroke-opacity="0.58"/>
+      <path d="M 335 263 A 29 29 0 0 1 383 254" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.42"/>
+      <circle cx="362" cy="276" r="4.2" fill="#34D399" fill-opacity="0.78"/>
+    </g>
+
+    <!-- 7. Four Balanced 3D Cyan Glass Leaf Orbs -->
+    <g filter="url(#glow-cyan)" opacity="0.45">
+      <circle cx="84" cy="404" r="28" fill="#06B6D4"/>
+      <circle cx="198" cy="404" r="28" fill="#06B6D4"/>
+      <circle cx="314" cy="404" r="28" fill="#06B6D4"/>
+      <circle cx="428" cy="404" r="28" fill="#06B6D4"/>
+    </g>
+
+    <g>
+      <circle cx="84" cy="404" r="30.5" fill="none" stroke="#082F49" stroke-width="3" stroke-opacity="0.55"/>
+      <circle cx="84" cy="404" r="28" fill="url(#leaf-orb-3d)"/>
+      <circle cx="84" cy="404" r="27.2" fill="none" stroke="#A5F3FC" stroke-width="1.6" stroke-opacity="0.75"/>
+      <path d="M 65 394 A 21 21 0 0 1 99 387" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.62"/>
+
+      <circle cx="198" cy="404" r="30.5" fill="none" stroke="#082F49" stroke-width="3" stroke-opacity="0.55"/>
+      <circle cx="198" cy="404" r="28" fill="url(#leaf-orb-3d)"/>
+      <circle cx="198" cy="404" r="27.2" fill="none" stroke="#A5F3FC" stroke-width="1.6" stroke-opacity="0.75"/>
+      <path d="M 179 394 A 21 21 0 0 1 213 387" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.62"/>
+
+      <circle cx="314" cy="404" r="30.5" fill="none" stroke="#082F49" stroke-width="3" stroke-opacity="0.55"/>
+      <circle cx="314" cy="404" r="28" fill="url(#leaf-orb-3d)"/>
+      <circle cx="314" cy="404" r="27.2" fill="none" stroke="#A5F3FC" stroke-width="1.6" stroke-opacity="0.75"/>
+      <path d="M 295 394 A 21 21 0 0 1 329 387" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.62"/>
+
+      <circle cx="428" cy="404" r="30.5" fill="none" stroke="#082F49" stroke-width="3" stroke-opacity="0.55"/>
+      <circle cx="428" cy="404" r="28" fill="url(#leaf-orb-3d)"/>
+      <circle cx="428" cy="404" r="27.2" fill="none" stroke="#A5F3FC" stroke-width="1.6" stroke-opacity="0.75"/>
+      <path d="M 409 394 A 21 21 0 0 1 443 387" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.62"/>
+    </g>
+  </g>
 </svg>

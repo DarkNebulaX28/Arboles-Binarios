@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/arboris-logo.svg" alt="Arboris Logo" width="96" height="96" />
+<img src="docs/assets/arboris-logo.svg" alt="Arboris Logo" width="116" height="116" />
 
 # Arboris
 

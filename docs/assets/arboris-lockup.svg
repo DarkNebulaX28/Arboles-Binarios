@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 320" width="1040" height="320"
+     role="img" aria-labelledby="arboris-lockup-det-title">
+  <title id="arboris-lockup-det-title">Arboris Lockup Detallado</title>
+  <defs>
+    <radialGradient id="bg-squircle" cx="50%" cy="30%" r="74%">
+      <stop offset="0%" stop-color="#1B2536"/>
+      <stop offset="52%" stop-color="#0E141D"/>
+      <stop offset="100%" stop-color="#06080C"/>
+    </radialGradient>
+    <linearGradient id="bevel-border" x1="12%" y1="4%" x2="88%" y2="96%">
+      <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.88"/>
+      <stop offset="28%" stop-color="#10B981" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#1E293B" stop-opacity="0.9"/>
+      <stop offset="85%" stop-color="#06B6D4" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="top-glass-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="28%" stop-color="#FFFFFF" stop-opacity="0.025"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="aura-emerald" cx="50%" cy="42%" r="44%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aura-cyan" cx="50%" cy="74%" r="42%">
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="emerald-metal" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#A7F3D0"/>
+      <stop offset="32%" stop-color="#34D399"/>
+      <stop offset="68%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="cyan-metal" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#A5F3FC"/>
+      <stop offset="40%" stop-color="#22D3EE"/>
+      <stop offset="78%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#0E7490"/>
+    </linearGradient>
+    <linearGradient id="amber-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="42%" stop-color="#FBBF24"/>
+      <stop offset="75%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <radialGradient id="node-core-dark" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#05070B"/>
+    </radialGradient>
+    <radialGradient id="leaf-orb-3d" cx="35%" cy="30%" r="68%">
+      <stop offset="0%" stop-color="#CFFAFE"/>
+      <stop offset="22%" stop-color="#22D3EE"/>
+      <stop offset="62%" stop-color="#0891B2"/>
+      <stop offset="100%" stop-color="#082F49"/>
+    </radialGradient>
+    <linearGradient id="wordmark-silver" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="accent-bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="50%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.2" fill="#94A3B8" fill-opacity="0.28"/>
+    </pattern>
+    <clipPath id="squircle-clip">
+      <rect x="16" y="16" width="480" height="480" rx="112"/>
+    </clipPath>
+    <filter id="tile-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+    <filter id="word-shadow" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <filter id="glow-emerald" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glow-amber" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Left Detailed Emblem (272x272) -->
+  <g transform="translate(24 24) scale(0.53125)">
+    <g filter="url(#tile-shadow)">
+      <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg-squircle)"/>
+    </g>
+    <g clip-path="url(#squircle-clip)">
+      <rect x="16" y="16" width="480" height="480" fill="url(#dot-grid)" opacity="0.65"/>
+      <circle cx="256" cy="264" r="184" fill="none" stroke="#64748B" stroke-opacity="0.18" stroke-width="1.4" stroke-dasharray="3 6"/>
+      <ellipse cx="256" cy="220" rx="210" ry="180" fill="url(#aura-emerald)"/>
+      <ellipse cx="256" cy="390" rx="210" ry="130" fill="url(#aura-cyan)"/>
+      <rect x="16" y="16" width="480" height="270" fill="url(#top-glass-sheen)"/>
+    </g>
+    <rect x="16" y="16" width="480" height="480" rx="112" fill="none" stroke="url(#bevel-border)" stroke-width="3.5"/>
+
+    <g transform="translate(20.5 22) scale(0.92)">
+      <g filter="url(#glow-cyan)" opacity="0.5">
+        <path fill="none" stroke="#06B6D4" stroke-width="20" stroke-linecap="round" d="M 134 305 C 114 342, 102 368, 84 404"/>
+        <path fill="none" stroke="#06B6D4" stroke-width="20" stroke-linecap="round" d="M 166 305 C 180 342, 189 368, 198 404"/>
+        <path fill="none" stroke="#06B6D4" stroke-width="20" stroke-linecap="round" d="M 346 305 C 332 342, 323 368, 314 404"/>
+        <path fill="none" stroke="#06B6D4" stroke-width="20" stroke-linecap="round" d="M 378 305 C 398 342, 410 368, 428 404"/>
+      </g>
+      <path fill="none" stroke="url(#cyan-metal)" stroke-width="20" stroke-linecap="round" d="M 134 305 C 114 342, 102 368, 84 404"/>
+      <path fill="none" stroke="url(#cyan-metal)" stroke-width="20" stroke-linecap="round" d="M 166 305 C 180 342, 189 368, 198 404"/>
+      <path fill="none" stroke="url(#cyan-metal)" stroke-width="20" stroke-linecap="round" d="M 346 305 C 332 342, 323 368, 314 404"/>
+      <path fill="none" stroke="url(#cyan-metal)" stroke-width="20" stroke-linecap="round" d="M 378 305 C 398 342, 410 368, 428 404"/>
+
+      <g filter="url(#glow-emerald)" opacity="0.5">
+        <path fill="none" stroke="#10B981" stroke-width="24" stroke-linecap="round" d="M 237 154 C 208 190, 190 212, 168 248"/>
+        <path fill="none" stroke="#10B981" stroke-width="24" stroke-linecap="round" d="M 275 154 C 304 190, 322 212, 344 248"/>
+        <rect x="182" y="267" width="148" height="18" rx="4" fill="#10B981"/>
+      </g>
+      <path fill="none" stroke="url(#emerald-metal)" stroke-width="24" stroke-linecap="round" d="M 237 154 C 208 190, 190 212, 168 248"/>
+      <path fill="none" stroke="url(#emerald-metal)" stroke-width="24" stroke-linecap="round" d="M 275 154 C 304 190, 322 212, 344 248"/>
+      <rect x="182" y="267" width="148" height="18" rx="4" fill="url(#emerald-metal)"/>
+
+      <g filter="url(#glow-amber)" opacity="0.7">
+        <path fill="none" stroke="#F59E0B" stroke-width="14" stroke-linecap="round" d="M 197 94 A 68 68 0 0 1 315 94"/>
+        <polygon fill="#F59E0B" points="325,109 298,100 321,79"/>
+      </g>
+      <path fill="none" stroke="url(#amber-metal)" stroke-width="14" stroke-linecap="round" d="M 197 94 A 68 68 0 0 1 315 94"/>
+      <polygon fill="url(#amber-metal)" points="325,109 298,100 321,79"/>
+      <circle cx="217" cy="72.3" r="5" fill="#FEFCE8"/>
+
+      <polygon fill="#FEF08A" points="256,248 256,276 228,276"/>
+      <polygon fill="#FBBF24" points="256,248 284,276 256,276"/>
+      <polygon fill="#D97706" points="228,276 256,276 256,304"/>
+      <polygon fill="#B45309" points="284,276 256,304 256,276"/>
+
+      <circle cx="256" cy="128" r="42" fill="url(#emerald-metal)"/>
+      <circle cx="256" cy="128" r="22" fill="url(#node-core-dark)"/>
+      <circle cx="256" cy="128" r="6" fill="#34D399"/>
+
+      <circle cx="150" cy="276" r="36" fill="url(#emerald-metal)"/>
+      <circle cx="150" cy="276" r="18" fill="url(#node-core-dark)"/>
+      <circle cx="150" cy="276" r="4.5" fill="#34D399"/>
+
+      <circle cx="362" cy="276" r="36" fill="url(#emerald-metal)"/>
+      <circle cx="362" cy="276" r="18" fill="url(#node-core-dark)"/>
+      <circle cx="362" cy="276" r="4.5" fill="#34D399"/>
+
+      <circle cx="84" cy="404" r="28" fill="url(#leaf-orb-3d)"/>
+      <circle cx="198" cy="404" r="28" fill="url(#leaf-orb-3d)"/>
+      <circle cx="314" cy="404" r="28" fill="url(#leaf-orb-3d)"/>
+      <circle cx="428" cy="404" r="28" fill="url(#leaf-orb-3d)"/>
+    </g>
+  </g>
+
+  <!-- Right Pure-Path Metallic ARBORIS Wordmark -->
+  <g transform="translate(64 14) scale(1.16)" filter="url(#word-shadow)">
+    <g fill="url(#wordmark-silver)">
+      <path fill-rule="evenodd" d="M 310 84 H 326 L 352 172 H 337 L 330 148 H 306 L 299 172 H 284 Z M 309 135 H 327 L 318 103 Z"/>
+      <path fill-rule="evenodd" d="M 370 84 H 404 A 25 25 0 0 1 404 134 H 398 L 430 172 H 412 L 384 136 V 172 H 370 Z M 384 97 V 121 H 403 A 12 12 0 0 0 403 97 Z"/>
+      <path fill-rule="evenodd" d="M 448 84 H 482 A 22 22 0 0 1 495 126 A 23 23 0 0 1 484 172 H 448 Z M 462 97 V 121 H 481 A 12 12 0 0 0 481 97 Z M 462 133 V 159 H 483 A 13 13 0 0 0 483 133 Z"/>
+      <path fill-rule="evenodd" d="M 566 82 A 40 46 0 1 1 565.99 82 Z M 566 96 A 26 32 0 1 0 566.01 96 Z"/>
+      <path fill-rule="evenodd" d="M 624 84 H 658 A 25 25 0 0 1 658 134 H 652 L 684 172 H 666 L 638 136 V 172 H 624 Z M 638 97 V 121 H 657 A 12 12 0 0 0 657 97 Z"/>
+      <rect x="702" y="84" width="14" height="88"/>
+      <path fill="none" stroke="url(#wordmark-silver)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"
+            d="M 790 99 C 783 89, 773 87, 762 87 C 748 87, 740 96, 740 107 C 740 119, 751 124, 767 128 C 783 132, 793 138, 793 151 C 793 163, 782 170, 764 170 C 751 170, 742 165, 736 157"/>
+    </g>
+    <!-- Sleek gradient accent bar under wordmark -->
+    <rect x="284" y="190" width="516" height="5" rx="2.5" fill="url(#accent-bar)" opacity="0.9"/>
+  </g>
+</svg>
