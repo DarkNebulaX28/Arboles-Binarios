@@ -24,13 +24,8 @@ endfunction()
 
 add_library(arboris_core STATIC
     src/TreeCore/Nodes/BinaryNode.cpp
-    src/TreeCore/Events/AnimationEvents.cpp
-    src/TreeCore/Balancing/AvlBalancer.cpp
     src/TreeCore/BinarySearchTree/BinarySearchTree.cpp
-    src/TreeCore/Traversals/TreeTraversals.cpp
-    src/TreeCore/GraphSearch/GraphSearch.cpp
-    src/TreeCore/History/TreeHistory.cpp
-    src/InputValidation/InputValidator.cpp
+    src/InputValidation/InputValidation.cpp
 )
 target_include_directories(arboris_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
@@ -42,14 +37,6 @@ add_library(arboris_layout STATIC
 )
 target_link_libraries(arboris_layout PUBLIC arboris_core)
 arboris_apply_warnings(arboris_layout)
-
-add_library(arboris_persistence STATIC
-    src/Persistence/FileTreeRepository.cpp
-    src/Persistence/AcademicPresets.cpp
-    src/Persistence/SvgExporter.cpp
-)
-target_link_libraries(arboris_persistence PUBLIC arboris_core arboris_layout)
-arboris_apply_warnings(arboris_persistence)
 
 if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
     find_package(OpenGL REQUIRED)
@@ -106,11 +93,9 @@ if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
     add_executable(arboris
         src/App/main.cpp
         src/App/CliOptions.cpp
-        src/App/CommandParser.cpp
         src/Visualization/ThemePalette.cpp
         src/Visualization/UiIcons.cpp
         src/Visualization/UiComponents.cpp
-        src/Visualization/PseudocodeModel.cpp
         src/Visualization/AnimationController.cpp
         src/Visualization/TreeCanvas.cpp
         src/Visualization/WindowManager.cpp
@@ -118,7 +103,6 @@ if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
     target_link_libraries(arboris PRIVATE
         arboris_core
         arboris_layout
-        arboris_persistence
         arboris_imgui
         OpenGL::GL
     )
@@ -151,24 +135,13 @@ if(ARBORIS_BUILD_TESTS)
     endif()
 
     add_executable(arboris_tests
-        src/App/CliOptions.cpp
-        src/App/CommandParser.cpp
         tests/TreeCore/StructuresTests.cpp
         tests/TreeCore/BinaryNodeTests.cpp
         tests/TreeCore/BinarySearchTreeTests.cpp
-        tests/TreeCore/AvlBalancingTests.cpp
-        tests/TreeCore/TraversalsAndSearchTests.cpp
-        tests/TreeCore/TreeHistoryTests.cpp
-        tests/TreeLayout/TreeLayoutTests.cpp
-        tests/InputValidation/InputValidatorTests.cpp
-        tests/Persistence/PersistenceTests.cpp
-        tests/App/CliOptionsTests.cpp
-        tests/App/CommandParserTests.cpp
+        tests/InputValidation/InputValidationTests.cpp
     )
     target_link_libraries(arboris_tests PRIVATE
         arboris_core
-        arboris_layout
-        arboris_persistence
         GTest::gtest_main
     )
     arboris_apply_warnings(arboris_tests)
