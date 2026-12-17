@@ -38,6 +38,13 @@ add_library(arboris_layout STATIC
 target_link_libraries(arboris_layout PUBLIC arboris_core)
 arboris_apply_warnings(arboris_layout)
 
+add_library(arboris_persistence STATIC
+    src/Persistence/FileTreeRepository.cpp
+    src/Persistence/AcademicPresets.cpp
+)
+target_link_libraries(arboris_persistence PUBLIC arboris_core)
+arboris_apply_warnings(arboris_persistence)
+
 if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
     find_package(OpenGL REQUIRED)
 
@@ -97,6 +104,7 @@ if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")
     target_link_libraries(arboris PRIVATE
         arboris_core
         arboris_layout
+        arboris_persistence
         arboris_imgui
         OpenGL::GL
     )
@@ -136,10 +144,12 @@ if(ARBORIS_BUILD_TESTS)
         tests/TreeCore/TraversalsAndSearchTests.cpp
         tests/TreeLayout/TreeLayoutTests.cpp
         tests/InputValidation/InputValidatorTests.cpp
+        tests/Persistence/PersistenceTests.cpp
     )
     target_link_libraries(arboris_tests PRIVATE
         arboris_core
         arboris_layout
+        arboris_persistence
         GTest::gtest_main
     )
     arboris_apply_warnings(arboris_tests)
