@@ -71,7 +71,9 @@ flowchart TB
 ```text
 Arboris/
 ├── CMakeLists.txt
+├── CMakePresets.json
 ├── Arboris.cbp
+├── .vscode/                    # Configuracion lista para VS Code (F5, tareas y extensiones)
 ├── README.md
 ├── ARCHITECTURE.md
 ├── CONTRIBUTING.md
@@ -87,19 +89,22 @@ Arboris/
 │   ├── TreeCore/
 │   │   ├── Structures/         # Implementaciones manuales: DynamicArray<T>, LinkedQueue<T>, LinkedStack<T>
 │   │   ├── Nodes/              # BinaryNode, métricas de altura y FE
-│   │   ├── BinarySearchTree/   # Inserción, eliminación (3 casos) y búsqueda BST
+│   │   ├── BinarySearchTree/   # Inserción, eliminación (3 casos), búsqueda BST, métricas, ruta y LCA
 │   │   ├── Balancing/          # Rotaciones LL, RR, LR, RL y balanceo manual O(n)
 │   │   ├── Traversals/         # Pre-orden, In-orden, Post-orden
 │   │   ├── GraphSearch/        # Búsqueda por Anchura (BFS) y Profundidad (DFS)
+│   │   ├── History/            # Historial Deshacer/Rehacer con LinkedStack<T>
 │   │   └── Events/             # AnimationStep, OperationTrace, OperationResult
 │   ├── TreeLayout/             # Cálculo de posiciones 2D sin superposición
 │   ├── InputValidation/        # Parseo de enteros, listas y límites de rango
-│   ├── Persistence/            # Carga/guardado de árboles y presets académicos
-│   ├── Visualization/          # Paneles Dear ImGui, tema oscuro/claro, canvas 2D
-│   └── App/                    # main.cpp, parseo CLI (--debug, --help), logger
+│   ├── Persistence/            # Carga/guardado .arboris, exportación SVG y presets académicos
+│   ├── Visualization/          # Paneles Dear ImGui, temas, canvas 2D, iconos y pseudocódigo
+│   └── App/                    # main.cpp, parseo CLI (--debug, --help) y comandos rápidos Ctrl+K
 ├── tests/
-│   ├── TreeCore/               # Pruebas unitarias ABB, AVL, recorridos, BFS/DFS
+│   ├── App/                    # Pruebas de CLI y paleta de comandos rápidos
+│   ├── TreeCore/               # Pruebas unitarias ABB, AVL, historial, recorridos y BFS/DFS
 │   ├── TreeLayout/             # Pruebas de no-solapamiento y bounds 2D
+│   ├── Persistence/            # Pruebas de guardado/carga .arboris, presets y SVG
 │   └── InputValidation/        # Pruebas de sanitización y errores en español
 └── third_party/                # Opcional: copias locales para compilación offline
 ```

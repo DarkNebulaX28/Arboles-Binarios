@@ -39,22 +39,12 @@ CMake `3.27+` declaró obsoleto el generador `CodeBlocks - MinGW Makefiles`. La 
 
 1. Abre una terminal en la carpeta raíz `Arboris/` y genera la carpeta `build/`:
    ```bash
-   cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug
+   cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo
    ```
    *(En Linux/macOS omite `-G "MinGW Makefiles"`).*
-2. En **Code::Blocks**, abre `Arboris.cbp` con **File > Open...** (si creas el proyecto desde cero: **File > New > Project > Custom Makefile**, selecciona la carpeta raíz de `Arboris`).
-3. Haz clic derecho sobre el proyecto en el panel izquierdo y abre **Properties...**:
-   - En la pestaña **Project settings**, marca **This is a custom Makefile** y escribe `Makefile` (o deja el flujo delegado a CMake abajo).
-4. Ve a **Project > Build options...** y abre la pestaña **Make commands**:
-   - **Build project/target**: `cmake --build build`
-   - **Compile single file**: `cmake --build build`
-   - **Clean project/target**: `cmake --build build --target clean`
-   - **Dist-clean project/target**: `cmake --build build --target clean`
-5. Vuelve a **Project > Properties... > Build targets**:
-   - Selecciona el target `Debug` (o `Release`).
-   - En **Output filename**, coloca `build\arboris.exe` (Windows) o `build/arboris` (Linux).
-   - Marca **Pause when execution ends** si deseas ver la salida de consola al cerrar.
-6. Pulsa **`F9`** (*Build and run*). Code::Blocks compilará con CMake/MinGW y abrirá la ventana gráfica de Arboris.
+2. En **Code::Blocks**, abre `Arboris.cbp` con **File > Open...** (ya incluye los targets `Debug`, `Release` y `Tests` con `cmake --build build --parallel`).
+3. En **Project > Properties... > Build targets**, verifica el target activo (`Release`/`Debug` con salida `build/arboris`, o `Tests` con salida `build/arboris_tests`).
+4. Pulsa **`F9`** (*Build and run*) para compilar y abrir Arboris.
 
 ---
 
@@ -81,11 +71,15 @@ CMake `3.27+` declaró obsoleto el generador `CodeBlocks - MinGW Makefiles`. La 
 
 ## 3. Otros IDEs modernos
 
-### Visual Studio Code
-1. Instala las extensiones **C/C++** (`ms-vscode.cpptools`) y **CMake Tools** (`ms-vscode.cmake-tools`).
-2. Abre la carpeta `Arboris/` con **File > Open Folder...**.
-3. En la barra inferior (o paleta `Ctrl+Shift+P` -> `CMake: Select a Kit`), elige tu compilador (`GCC ... ucrt64`, `Clang` o `Visual Studio`).
-4. Selecciona el target `arboris` y pulsa **`F5`** o el botón **Run** en la barra inferior.
+### Visual Studio Code (Configuración lista en `.vscode/` y `CMakePresets.json`)
+1. Instala las extensiones recomendadas al abrir la carpeta: **C/C++** (`ms-vscode.cpptools`) y **CMake Tools** (`ms-vscode.cmake-tools`).
+2. Abre la carpeta raíz `Arboris/` con **File > Open Folder...** (o `code .`).
+3. El proyecto ya incluye `.vscode/settings.json`, `.vscode/tasks.json`, `.vscode/launch.json` y `CMakePresets.json` (con soporte automático para `C:\msys64\ucrt64\bin` en Windows).
+4. Compila con **`Ctrl+Shift+B`** (`Arboris: Compilar`) o ejecuta/depura con **`F5`** (`Ejecutar / Depurar Arboris`).
+5. Para correr las 47 pruebas unitarias desde terminal o **Test Explorer**:
+   ```bash
+   ctest --test-dir build --output-on-failure
+   ```
 
 ### JetBrains CLion
 1. Selecciona **File > Open...** y elige la carpeta raíz `Arboris/` (o `CMakeLists.txt`).

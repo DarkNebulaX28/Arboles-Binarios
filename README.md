@@ -41,12 +41,12 @@
 
 | Área | Capacidad | Comportamiento y garantía técnica |
 | :--- | :--- | :--- |
-| **Inserción y validación** | Individual y por lotes | Acepta enteros individuales o secuencias (`50, 25, 75, 10`) en el rango `-999999` a `999999`. Rechaza claves duplicadas con aviso en español y resalta el nodo existente. |
-| **Eliminación completa** | 3 casos clásicos | Soporta nodos hoja, nodos con un hijo y nodos con dos hijos mediante reemplazo por el **sucesor in-orden**, emitiendo pasos de animación verificables. |
-| **Balanceo dual ABB / AVL** | Manual + Automático | **Modo ABB**: muestra el Factor de Equilibrio (`FE = altura(izq) - altura(der)`), marca desequilibrios (`\|FE\| > 1`) e incluye balanceo manual en `O(n)`. **Modo AVL**: ejecuta rotaciones `LL`, `RR`, `LR` y `RL` automáticamente. |
-| **Recorridos sistemáticos** | Pre, In y Post-orden | Ilumina cada nodo siguiendo `Raíz -> Izq -> Der`, `Izq -> Raíz -> Der` y `Izq -> Der -> Raíz`, mostrando la secuencia resultante en vivo. |
-| **Búsquedas en grafo y ABB** | BFS, DFS y Binaria | **BFS** exhibe el estado de la cola propia `LinkedQueue` por nivel; **DFS** muestra la pila propia `LinkedStack`; **Búsqueda Binaria** descarta subárboles y reporta comparaciones realizadas. |
-| **Lienzo 2D y animación** | Interactivo a 60+ FPS | Pan con arrastre, zoom centrado en el cursor, autoajuste al viewport, tema **Oscuro / Claro**, interpolación `easeOutCubic` y reproductor paso a paso (`0.25x` a `4.0x`). |
+| **Inserción y validación** | Individual y por lotes | Acepta enteros individuales o secuencias (`50, 25, 75, 10`) en el rango `-999999` a `999999`. Rechaza claves duplicadas con aviso en español, `Toast` de error y onda visual sobre el nodo existente. |
+| **Eliminación completa** | 3 casos clásicos + elección | Soporta nodos hoja, nodos con un hijo y nodos con dos hijos permitiendo elegir entre **menor de los mayores (sucesor in-orden)** o **mayor de los menores (predecesor in-orden)** con animación verificable. |
+| **Balanceo dual ABB / AVL** | Automático + Manual | **Modo AVL (predeterminado)**: ejecuta rotaciones `LL`, `RR`, `LR` y `RL` automáticamente. **Modo ABB**: muestra `FE = altura(izq) - altura(der)`, alerta desequilibrios (`\|FE\| > 1`), permite balanceo manual `O(n)` y comparación dividida **ABB vs AVL**. |
+| **Recorridos sistemáticos** | Pre, In y Post-orden | Ilumina cada nodo siguiendo `Raíz -> Izq -> Der`, `Izq -> Raíz -> Der` y `Izq -> Der -> Raíz`, mostrando la secuencia resultante en vivo y pseudocódigo sincronizado. |
+| **Búsquedas en grafo y ABB** | Binaria, BFS y DFS | **Búsqueda Binaria** descarta subárboles; **BFS** exhibe la cola propia `LinkedQueue` por nivel; **DFS** muestra la pila propia `LinkedStack`. Si no existe la clave o ocurre algún fallo, emite notificación de error (`NotFound` + `Toast` rojo). |
+| **Lienzo 2D y rendimiento** | Interactivo y eficiente | Pan, zoom centrado en el cursor, autoajuste, tema **Oscuro / Claro**, menú contextual con clic derecho, ruta y LCA, *viewport culling*, métricas en una sola pasada y bucle inteligente en reposo. |
 | **Persistencia y utilidades** | Presets, SVG y archivos | Presets académicos, generador aleatorio sin duplicados, guardado/carga `.arboris`, exportación vectorial `.svg`, Deshacer/Rehacer (`LinkedStack`), comparador ABB vs AVL, LCA, menú contextual y paleta `Ctrl+K`. |
 
 ---
@@ -189,28 +189,53 @@ Ejecuta el binario resultante:
 | IDE | Archivo de apertura | Integración | Ejecución |
 | :--- | :--- | :--- | :--- |
 | **Code::Blocks** | `Arboris.cbp` | *Custom Makefile* con CMake o compilación nativa MSYS2 | `F9` |
-| **Visual Studio Code** | Carpeta raíz | Extensión oficial **CMake Tools** | `F5` |
+| **Visual Studio Code** | Carpeta raíz (`.vscode/` + `CMakePresets.json`) | Extensión **C/C++** + **CMake Tools** listos para depurar | `F5` / `Ctrl+Shift+B` |
 | **JetBrains CLion** | `CMakeLists.txt` | Soporte CMake nativo (`arboris` / `arboris_tests`) | `Shift+F10` |
 | **Visual Studio 2022/2026** | Carpeta raíz | *Open a Local Folder* con caché CMake nativa | `F5` |
 | **Qt Creator** | `CMakeLists.txt` | Proyecto CMake estándar (no requiere librerías Qt) | `Ctrl+R` |
 
 > [!IMPORTANT]
-> CMake `3.27+` declaró obsoleto el generador extra `CodeBlocks - MinGW Makefiles`. Para garantizar compatibilidad con versiones modernas de CMake y Code::Blocks, Arboris utiliza el flujo **Custom Makefile** (Método A) o compilación directa con MSYS2 (Método B).
+> CMake `3.27+` declaró obsoleto el generador extra `CodeBlocks - MinGW Makefiles`. Para garantizar compatibilidad con versiones modernas de CMake y Code::Blocks, Arboris utiliza el flujo **Custom Makefile** (Método A) o compilación directa con MSYS2 (Método B), además de incluir configuración lista para usar en **Visual Studio Code** (`.vscode/` y `CMakePresets.json`).
+
+<details open>
+<summary><strong>Visual Studio Code — Compilación, ejecución y depuración lista para usar (Recomendado)</strong></summary>
+
+1. Instala las extensiones recomendadas al abrir el proyecto (`.vscode/extensions.json`):
+   - **C/C++** (`ms-vscode.cpptools`)
+   - **CMake Tools** (`ms-vscode.cmake-tools`)
+2. En Windows, asegúrate de tener **MSYS2 UCRT64** instalado en `C:\msys64\ucrt64\bin` (las tareas y depuración en `.vscode/` y `CMakePresets.json` ya inyectan esa ruta automáticamente).
+3. Abre la carpeta raíz en VS Code:
+   ```bash
+   code .
+   ```
+4. Configura y compila desde terminal integrada o con **`Ctrl+Shift+B`** (`Arboris: Compilar`):
+   ```powershell
+   # Windows (MSYS2 UCRT64)
+   cmake --preset msys2-ucrt64-release
+   cmake --build build --parallel
+   ```
+   ```bash
+   # Linux / macOS
+   cmake --preset default-release
+   cmake --build build --parallel
+   ```
+5. Pulsa **`F5`** para compilar y ejecutar **Arboris** con depuración GDB (`Ejecutar / Depurar Arboris`), o ejecuta las 47 pruebas unitarias con:
+   ```bash
+   ctest --test-dir build --output-on-failure
+   ```
+
+</details>
 
 <details>
 <summary><strong>Code::Blocks — Método A: CMake + Custom Makefile (Recomendado)</strong></summary>
 
-1. Genera los Makefiles desde la raíz del proyecto:
+1. Genera los Makefiles desde la raíz del proyecto (en Windows con `C:\msys64\ucrt64\bin` en el `PATH`):
    ```powershell
-   cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug
+   cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo
    ```
-2. Abre `Arboris.cbp` en **Code::Blocks** (o crea un proyecto *Custom Makefile* apuntando a la raíz).
-3. En **Project > Properties**, activa **This is a custom Makefile**.
-4. En **Project > Build options > Make commands**, define:
-   - **Build project/target**: `cmake --build build`
-   - **Clean project/target**: `cmake --build build --target clean`
-5. En **Project > Properties > Build targets**, verifica que **Output filename** sea `build\arboris.exe` (Windows) o `build/arboris` (Linux).
-6. Pulsa **`F9`** (*Build and run*) para compilar y abrir Arboris.
+2. Abre `Arboris.cbp` en **Code::Blocks** (`File > Open...`). El proyecto ya está configurado como *Custom Makefile* con `cmake --build build --parallel` y targets `Debug`, `Release` y `Tests`.
+3. Selecciona el target deseado (`Release` o `Debug` para la aplicación; `Tests` para compilar `arboris_tests`).
+4. Pulsa **`F9`** (*Build and run*) para compilar y abrir **Arboris**.
 
 </details>
 
@@ -267,7 +292,7 @@ Para pseudocódigo detallado y diagramas de rotaciones `LL`, `RR`, `LR` y `RL`, 
 
 ## Pruebas automatizadas
 
-Las pruebas unitarias (`TC-01` a `TC-27`) validan `arboris_core` (incluyendo `DynamicArray<T>`, `LinkedQueue<T>` y `LinkedStack<T>`), `arboris_layout` e `InputValidation` sin abrir ventana gráfica:
+Las **47 pruebas unitarias** (`TC-01` a `TC-27` y extensiones v2.0) validan `arboris_core` (incluyendo `DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`, `TreeHistory`), `arboris_layout`, `arboris_persistence`, `InputValidation` y `App` sin abrir ventana gráfica:
 
 ```bash
 cmake -S . -B build -DARBORIS_BUILD_TESTS=ON
@@ -284,7 +309,9 @@ Consulta el catálogo completo de casos de prueba y el protocolo manual de inter
 ```text
 Arboris/
 ├── CMakeLists.txt              # Targets CMake y configuración FetchContent / Offline
+├── CMakePresets.json           # Presets listos para VS Code, terminal y MSYS2 UCRT64
 ├── Arboris.cbp                 # Proyecto configurado para Code::Blocks
+├── .vscode/                    # Tareas, depuración (F5) y extensiones para VS Code
 ├── README.md                   # Guía principal del proyecto
 ├── ARCHITECTURE.md             # Capas, contratos C++17 y decisiones (ADRs)
 ├── CONTRIBUTING.md             # Flujo de ramas y Conventional Commits en español
@@ -321,6 +348,7 @@ Arboris/
 - [x] **Fase 2 — Núcleo puro (`arboris_core` + `arboris_layout`) (Lunes 07/12 – Martes 08/12)**: implementación manual en C++17 de `DynamicArray<T>`, `LinkedQueue<T>`, `LinkedStack<T>`, ABB, AVL, recorridos, BFS/DFS, layout 2D y batería `TC-01`–`TC-27`.
 - [x] **Fase 3 — Interfaz gráfica (`Visualization`) (Miércoles 09/12)**: paneles Dear ImGui, temas Oscuro/Claro, lienzo interactivo con interpolación y reproductor paso a paso.
 - [x] **Fase 4 — Empaquetado y verificación multi-IDE (Jueves 10/12)**: `CMakeLists.txt`, `Arboris.cbp`, presets académicos y validación en Code::Blocks e IDEs modernos.
+- [x] **Fase 5 — Arboris Estudio v2.0 y optimización (16/12)**: historial Deshacer/Rehacer con `LinkedStack`, comparador ABB vs AVL, ruta y LCA, exportación `.svg`, menú contextual, paleta `Ctrl+K`, pseudocódigo sincronizado, métricas en una pasada, bucle en reposo y entorno listo para VS Code.
 
 Consulta el desglose diario y la asignación de módulos en [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
 

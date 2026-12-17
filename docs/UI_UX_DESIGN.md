@@ -39,29 +39,29 @@ La interfaz utiliza **Dear ImGui** con un diseño fijo de cuatro zonas para que 
 
 ## 2. Sistema visual y paletas de color
 
-### Tema Oscuro (Predeterminado)
+### Tema Oscuro — *Obsidian Precision* (Predeterminado)
 
 | Elemento | Color HEX | Uso |
 | :--- | :--- | :--- |
-| Fondo de ventana y paneles | `#111622` | Contenedores laterales y barras |
-| Fondo del lienzo 2D | `#0B0F19` | Área de dibujo con cuadrícula sutil `#171E2E` |
-| Texto principal | `#E2E8F0` | Etiquetas, claves y mensajes |
+| Fondo de ventana y paneles | `#111318` | Barra superior, panel lateral (pestañas `Construir`, `Explorar`, `Archivo`) y reproductor |
+| Fondo del lienzo 2D | `#0B0D11` | Área de dibujo con cuadrícula adaptativa de puntos |
+| Texto principal | `#F1F5F9` | Etiquetas, claves y mensajes |
 | Texto secundario | `#94A3B8` | Subtítulos, métricas `h` y `FE` |
-| Nodo normal (relleno / borde) | `#1E293B` / `#64748B` | Estado en reposo |
-| Arista normal | `#475569` | Conexión padre-hijo (grosor `2.0 px`) |
-| Acento primario (UI) | `#3B82F6` | Botones principales y modo activo |
+| Nodo normal (relleno / borde) | `#1B202A` / `#475569` | Estado en reposo |
+| Arista normal | `#334155` | Curva Bezier cúbica padre-hijo |
+| Acento primario (UI) | `#10B981` | Botones principales, pestaña activa y modo AVL |
 
-### Tema Claro
+### Tema Claro — *Warm Alabaster*
 
 | Elemento | Color HEX | Uso |
 | :--- | :--- | :--- |
-| Fondo de ventana y paneles | `#F1F5F9` | Contenedores laterales y barras |
-| Fondo del lienzo 2D | `#FFFFFF` | Área de dibujo con cuadrícula sutil `#E2E8F0` |
-| Texto principal | `#0F172A` | Etiquetas, claves y mensajes |
-| Texto secundario | `#475569` | Subtítulos, métricas `h` y `FE` |
-| Nodo normal (relleno / borde) | `#F8FAFC` / `#64748B` | Estado en reposo |
-| Arista normal | `#94A3B8` | Conexión padre-hijo |
-| Acento primario (UI) | `#2563EB` | Botones principales y modo activo |
+| Fondo de ventana y paneles | `#EFECE6` | Contenedores laterales y barras |
+| Fondo del lienzo 2D | `#F7F5F0` | Área de dibujo con cuadrícula adaptativa |
+| Texto principal | `#181A1F` | Etiquetas, claves y mensajes |
+| Texto secundario | `#57534E` | Subtítulos, métricas `h` y `FE` |
+| Nodo normal (relleno / borde) | `#FFFFFF` / `#CBD5E1` | Estado en reposo |
+| Arista normal | `#CBD5E1` | Curva Bezier cúbica padre-hijo |
+| Acento primario (UI) | `#059669` | Botones principales y modo activo |
 
 ### Tipografía y geometría del nodo
 - **Fuente de interfaz**: `Roboto` / `Inter` (o fuente sans-serif del sistema / `ProggyClean` escalada a `16 px` si no hay fuente externa).
@@ -94,6 +94,8 @@ Para garantizar accesibilidad (incluyendo usuarios con daltonismo), cada estado 
 $$f(t) = 1 - (1 - t)^3, \quad t \in [0, 1]$$
 
 - **Reproducción paso a paso**: mientras una traza de `AnimationStep` está en pausa, los botones **Paso anterior** y **Paso siguiente** permiten avanzar o retroceder estado por estado sin perder la secuencia acumulada.
+- **Notificaciones flotantes (`Toast`)**: los errores de validación, duplicados, búsquedas sin resultado (`StepKind::NotFound`), fallos de archivo o SVG se muestran en un *toast* superior rojo (`ToastKind::Error`) con botón de cierre manual `×`.
+- **Herramientas interactivas v2.0**: menú contextual con clic derecho sobre cualquier nodo, comparador dividido **ABB vs AVL**, paleta de comandos rápidos **`Ctrl+K`**, historial **Deshacer / Rehacer** (`Ctrl+Z` / `Ctrl+Y`) y panel lateral de **pseudocódigo sincronizado**.
 - **Resaltado de aristas activas**: al descender de padre a hijo durante una búsqueda o comparación, la arista correspondiente cambia a color ámbar (`3.5 px`) durante ese paso.
 
 ---

@@ -6,7 +6,7 @@ Este documento define el plan de pruebas unitarias automatizadas (sin entorno gr
 
 ## 1. Enfoque de pruebas automatizadas
 
-Las pruebas automatizadas usan **GoogleTest `v1.18.0`** y **CTest** sobre los targets `arboris_core`, `arboris_layout` y `arboris_persistence`. Al no enlazar GLFW ni OpenGL, toda la batería corre en menos de 2 segundos en cualquier terminal o pipeline de CI.
+Las pruebas automatizadas usan **GoogleTest `v1.18.0`** y **CTest** sobre los targets `arboris_core`, `arboris_layout`, `arboris_persistence` y módulos CLI/comandos (`arboris_tests`). En total el proyecto ejecuta **47 pruebas unitarias** distribuidas en 11 archivos bajo `tests/` (incluyendo `TreeHistoryTests`, `CommandParserTests`, `CliOptionsTests`, exportación `.svg`, métricas estructurales avanzadas, ruta desde la raíz y LCA), corriendo en ~1 segundo sin enlazar GLFW ni OpenGL.
 
 ### Comandos de ejecución
 
