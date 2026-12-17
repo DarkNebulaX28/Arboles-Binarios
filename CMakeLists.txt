@@ -23,6 +23,8 @@ add_library(arboris_core STATIC
     src/TreeCore/Events/AnimationEvents.cpp
     src/TreeCore/Balancing/AvlBalancer.cpp
     src/TreeCore/BinarySearchTree/BinarySearchTree.cpp
+    src/TreeCore/Traversals/TreeTraversals.cpp
+    src/TreeCore/GraphSearch/GraphSearch.cpp
     src/InputValidation/InputValidator.cpp
 )
 target_include_directories(arboris_core PUBLIC
@@ -131,6 +133,7 @@ if(ARBORIS_BUILD_TESTS)
         tests/TreeCore/BinaryNodeTests.cpp
         tests/TreeCore/BinarySearchTreeTests.cpp
         tests/TreeCore/AvlBalancingTests.cpp
+        tests/TreeCore/TraversalsAndSearchTests.cpp
         tests/InputValidation/InputValidatorTests.cpp
     )
     target_link_libraries(arboris_tests PRIVATE
