@@ -1,7 +1,6 @@
 #include "TreeCore/BinarySearchTree/BinarySearchTree.hpp"
 
 #include "TreeCore/Balancing/AvlBalancer.hpp"
-#include "TreeCore/Structures/LinkedQueue.hpp"
 
 #include <string>
 #include <utility>
@@ -10,63 +9,51 @@ namespace arboris {
 
 namespace {
 
-void countLeavesAndInternal(const BinaryNode* node,
-                            std::size_t& outLeaves,
-                            std::size_t& outInternals) noexcept {
+struct MetricsAccumulator {
+    std::size_t nodeCount = 0;
+    std::size_t leafCount = 0;
+    std::size_t internalNodeCount = 0;
+    std::size_t maxHeapIndex = 0;
+    bool heapIndexOverflow = false;
+    bool isBalanced = true;
+    bool isFull = true;
+};
+
+void collectMetricsDfs(const BinaryNode* node,
+                       std::size_t heapIndex,
+                       MetricsAccumulator& acc) noexcept {
     if (node == nullptr) {
         return;
     }
+
+    ++acc.nodeCount;
+    if (heapIndex > acc.maxHeapIndex) {
+        acc.maxHeapIndex = heapIndex;
+    }
+
     if (node->left == nullptr && node->right == nullptr) {
-        ++outLeaves;
-        return;
-    }
-    ++outInternals;
-    countLeavesAndInternal(node->left, outLeaves, outInternals);
-    countLeavesAndInternal(node->right, outLeaves, outInternals);
-}
-
-bool isFullSubtree(const BinaryNode* node) noexcept {
-    if (node == nullptr) {
-        return true;
-    }
-    if (node->left == nullptr && node->right == nullptr) {
-        return true;
-    }
-    if (node->left != nullptr && node->right != nullptr) {
-        return isFullSubtree(node->left) && isFullSubtree(node->right);
-    }
-    return false;
-}
-
-bool isCompleteSubtree(const BinaryNode* root) noexcept {
-    if (root == nullptr) {
-        return true;
-    }
-    LinkedQueue<const BinaryNode*> queue;
-    queue.enqueue(root);
-    bool seenNull = false;
-
-    while (!queue.isEmpty()) {
-        const BinaryNode* current = queue.dequeue();
-        if (current->left != nullptr) {
-            if (seenNull) {
-                return false;
-            }
-            queue.enqueue(current->left);
-        } else {
-            seenNull = true;
-        }
-
-        if (current->right != nullptr) {
-            if (seenNull) {
-                return false;
-            }
-            queue.enqueue(current->right);
-        } else {
-            seenNull = true;
+        ++acc.leafCount;
+    } else {
+        ++acc.internalNodeCount;
+        if (node->left == nullptr || node->right == nullptr) {
+            acc.isFull = false;
         }
     }
-    return true;
+
+    const int bf = balanceFactor(node);
+    if (bf < -1 || bf > 1) {
+        acc.isBalanced = false;
+    }
+
+    constexpr std::size_t kMaxSafeParentIdx = (static_cast<std::size_t>(-1) - 2U) / 2U;
+    if (heapIndex > kMaxSafeParentIdx) {
+        acc.heapIndexOverflow = true;
+        collectMetricsDfs(node->left, heapIndex, acc);
+        collectMetricsDfs(node->right, heapIndex, acc);
+    } else {
+        collectMetricsDfs(node->left, heapIndex * 2U + 1U, acc);
+        collectMetricsDfs(node->right, heapIndex * 2U + 2U, acc);
+    }
 }
 
 int computeMinTheoreticalHeight(std::size_t nodeCount) noexcept {
@@ -90,15 +77,19 @@ TreeMetrics computeSubtreeMetrics(const BinaryNode* subtreeRoot) noexcept {
         return result;
     }
 
-    result.nodeCount = countSubtreeNodes(subtreeRoot);
-    countLeavesAndInternal(subtreeRoot, result.leafCount, result.internalNodeCount);
+    MetricsAccumulator acc;
+    collectMetricsDfs(subtreeRoot, 0U, acc);
+
+    result.nodeCount = acc.nodeCount;
+    result.leafCount = acc.leafCount;
+    result.internalNodeCount = acc.internalNodeCount;
     result.height = nodeHeight(subtreeRoot);
-    result.minTheoreticalHeight = computeMinTheoreticalHeight(result.nodeCount);
-    result.isBalanced = isSubtreeBalanced(subtreeRoot);
-    result.isFull = isFullSubtree(subtreeRoot);
-    result.isComplete = isCompleteSubtree(subtreeRoot);
+    result.minTheoreticalHeight = computeMinTheoreticalHeight(acc.nodeCount);
+    result.isBalanced = acc.isBalanced;
+    result.isFull = acc.isFull;
+    result.isComplete = !acc.heapIndexOverflow && (acc.maxHeapIndex < acc.nodeCount);
     result.isDegenerate =
-        (result.nodeCount >= 3U) && (result.height == static_cast<int>(result.nodeCount));
+        (acc.nodeCount >= 3U) && (result.height == static_cast<int>(acc.nodeCount));
     result.hasKeys = true;
 
     const BinaryNode* minNode = subtreeRoot;

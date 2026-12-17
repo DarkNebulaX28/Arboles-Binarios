@@ -42,6 +42,8 @@ private:
     void handleKeyboardShortcuts(const ImVec2& canvasSize);
     void updateBatchGrowth(float dt);
     void syncShadowBst();
+    void refreshTreeMetrics() noexcept;
+    bool needsActiveRedraw() const noexcept;
     void flushPendingBatch();
 
     void renderTopBar(float width, float height, const ImVec2& pos);
@@ -131,6 +133,10 @@ private:
 
     const AnimationStep* lastNotifiedStep_ = nullptr;
     ImVec2 lastCanvasSize_{900.0f, 600.0f};
+    TreeMetrics cachedTreeMetrics_{};
+    TreeMetrics cachedShadowMetrics_{};
+    bool shadowBstDirty_ = true;
+    double lastInteractionTime_ = 0.0;
 };
 
 } // namespace arboris

@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <utility>
 
 namespace arboris {
 
@@ -120,7 +121,7 @@ bool arrayContainsKey(const DynamicArray<int>& arr, int key) noexcept {
 } // namespace
 
 void TreeCanvas::syncLayout(const BinaryNode* root, float speedMultiplier) {
-    const DynamicArray<FlatLayoutNode> newNodes = layoutEngine_.computeFlatLayout(root);
+    DynamicArray<FlatLayoutNode> newNodes = layoutEngine_.computeFlatLayout(root);
     DynamicArray<AnimatedNodePos> nextAnimated;
     nextAnimated.reserve(newNodes.size());
 
@@ -130,6 +131,15 @@ void TreeCanvas::syncLayout(const BinaryNode* root, float speedMultiplier) {
         anim.key = node.key;
         anim.targetX = node.x;
         anim.targetY = node.y;
+
+        if (node.hasParent) {
+            for (std::size_t p = 0; p < newNodes.size(); ++p) {
+                if (newNodes[p].key == node.parentKey) {
+                    anim.parentIndex = static_cast<int>(p);
+                    break;
+                }
+            }
+        }
 
         float prevX = node.x;
         float prevY = node.y;
@@ -153,8 +163,8 @@ void TreeCanvas::syncLayout(const BinaryNode* root, float speedMultiplier) {
         nextAnimated.pushBack(anim);
     }
 
-    targetNodes_ = newNodes;
-    animatedPositions_ = nextAnimated;
+    targetNodes_ = std::move(newNodes);
+    animatedPositions_ = std::move(nextAnimated);
 
     const float safeSpeed = (speedMultiplier < 0.25f) ? 0.25f : speedMultiplier;
     transitionDuration_ = kBaseTransitionSeconds / safeSpeed;
@@ -186,11 +196,20 @@ void TreeCanvas::triggerRipple(int key, ImU32 color, float duration) {
 void TreeCanvas::updateAnimation(float deltaSeconds) {
     const float dt = (deltaSeconds > 0.05f) ? 0.05f : (deltaSeconds < 0.0f ? 0.0f : deltaSeconds);
 
-    // Camara exponencial suave
+    // Camara exponencial suave con snap a epsilon en reposo
     const float camAlpha = 1.0f - std::exp(-12.0f * dt);
     panX_ += (targetPanX_ - panX_) * camAlpha;
     panY_ += (targetPanY_ - panY_) * camAlpha;
     zoom_ += (targetZoom_ - zoom_) * camAlpha;
+    if (std::fabs(targetPanX_ - panX_) <= 0.25f) {
+        panX_ = targetPanX_;
+    }
+    if (std::fabs(targetPanY_ - panY_) <= 0.25f) {
+        panY_ = targetPanY_;
+    }
+    if (std::fabs(targetZoom_ - zoom_) <= 0.0015f) {
+        zoom_ = targetZoom_;
+    }
 
     // Posiciones de nodos + pop-in spring
     if (transitionElapsed_ < transitionDuration_) {
@@ -219,6 +238,21 @@ void TreeCanvas::updateAnimation(float deltaSeconds) {
             ++i;
         }
     }
+}
+
+bool TreeCanvas::isAnimating() const noexcept {
+    if (std::fabs(targetPanX_ - panX_) > 0.25f || std::fabs(targetPanY_ - panY_) > 0.25f ||
+        std::fabs(targetZoom_ - zoom_) > 0.0015f || transitionElapsed_ < transitionDuration_ ||
+        !ripples_.isEmpty()) {
+        return true;
+    }
+    for (std::size_t i = 0; i < animatedPositions_.size(); ++i) {
+        const AnimatedNodePos& pos = animatedPositions_[i];
+        if (pos.spawnT < 0.999f || (pos.hoverT > 0.001f && pos.hoverT < 0.999f)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void TreeCanvas::centerView(const ImVec2& canvasSize) {
@@ -373,6 +407,13 @@ void TreeCanvas::render(const BinarySearchTree& tree,
                       canvasPos.y + panY_ + worldY * zoom_);
     };
 
+    const float cullMargin = baseRadius + 56.0f;
+    const float cullMinX = canvasPos.x - cullMargin;
+    const float cullMaxX = canvasMax.x + cullMargin;
+    const float cullMinY = canvasPos.y - cullMargin;
+    const float cullMaxY = canvasMax.y + cullMargin;
+    const bool hasAnimPositions = (animatedPositions_.size() == targetNodes_.size());
+
     // 1. Aristas con curvas Bezier cubicas + particula luminosa viajera en arista activa
     for (std::size_t i = 0; i < targetNodes_.size(); ++i) {
         const FlatLayoutNode& node = targetNodes_[i];
@@ -380,18 +421,27 @@ void TreeCanvas::render(const BinarySearchTree& tree,
             continue;
         }
 
-        float childX = node.x;
-        float childY = node.y;
-        float unusedSpawn = 1.0f;
-        float unusedHover = 0.0f;
-        findAnimatedPos(node.key, childX, childY, unusedSpawn, unusedHover);
+        const float childX = hasAnimPositions ? animatedPositions_[i].currentX : node.x;
+        const float childY = hasAnimPositions ? animatedPositions_[i].currentY : node.y;
 
         float parentX = node.parentX;
         float parentY = node.parentY;
-        findAnimatedPos(node.parentKey, parentX, parentY, unusedSpawn, unusedHover);
+        if (hasAnimPositions) {
+            const int parentIdx = animatedPositions_[i].parentIndex;
+            if (parentIdx >= 0 && static_cast<std::size_t>(parentIdx) < animatedPositions_.size()) {
+                parentX = animatedPositions_[static_cast<std::size_t>(parentIdx)].currentX;
+                parentY = animatedPositions_[static_cast<std::size_t>(parentIdx)].currentY;
+            }
+        }
 
         const ImVec2 pScreen = toScreen(parentX, parentY);
         const ImVec2 cScreen = toScreen(childX, childY);
+        if ((pScreen.x < cullMinX && cScreen.x < cullMinX) ||
+            (pScreen.x > cullMaxX && cScreen.x > cullMaxX) ||
+            (pScreen.y < cullMinY && cScreen.y < cullMinY) ||
+            (pScreen.y > cullMaxY && cScreen.y > cullMaxY)) {
+            continue;
+        }
         const float dy = (cScreen.y - pScreen.y) * 0.52f;
         const ImVec2 cp1(pScreen.x, pScreen.y + dy);
         const ImVec2 cp2(cScreen.x, cScreen.y - dy);
@@ -459,17 +509,37 @@ void TreeCanvas::render(const BinarySearchTree& tree,
         float worldY = node.y;
         float spawnT = 1.0f;
         float hoverT = 0.0f;
-        findAnimatedPos(node.key, worldX, worldY, spawnT, hoverT);
+        if (hasAnimPositions) {
+            const AnimatedNodePos& animPos = animatedPositions_[i];
+            worldX = animPos.currentX;
+            worldY = animPos.currentY;
+            spawnT = animPos.spawnT;
+            hoverT = animPos.hoverT;
+        }
 
         const float springScale =
             (spawnT < 1.0f) ? (0.25f + 0.75f * easeOutBack(spawnT)) : 1.0f;
         const ImVec2 center = toScreen(worldX, worldY);
         const float hitRadius = baseRadius * springScale;
 
+        const bool inViewport = (center.x >= cullMinX && center.x <= cullMaxX &&
+                                 center.y >= cullMinY && center.y <= cullMaxY);
+        if (!inViewport) {
+            if (hasAnimPositions && animatedPositions_[i].hoverT > 0.0f) {
+                animatedPositions_[i].hoverT =
+                    clamp01(animatedPositions_[i].hoverT - dt * 12.0f);
+            }
+            continue;
+        }
+
         const float dx = io.MousePos.x - center.x;
         const float dy = io.MousePos.y - center.y;
         const bool nodeHovered = isHovered && ((dx * dx + dy * dy) <= (hitRadius * hitRadius));
-        setNodeHover(node.key, nodeHovered, dt);
+        if (hasAnimPositions) {
+            const float step = dt * 12.0f;
+            hoverT = clamp01(animatedPositions_[i].hoverT + (nodeHovered ? step : -step));
+            animatedPositions_[i].hoverT = hoverT;
+        }
 
         if (nodeHovered) {
             hasHoveredNode = true;
@@ -783,17 +853,6 @@ bool TreeCanvas::findAnimatedPos(int key,
     return false;
 }
 
-void TreeCanvas::setNodeHover(int key, bool hovered, float dt) noexcept {
-    for (std::size_t i = 0; i < animatedPositions_.size(); ++i) {
-        if (animatedPositions_[i].key == key) {
-            const float step = dt * 12.0f;
-            animatedPositions_[i].hoverT =
-                clamp01(animatedPositions_[i].hoverT + (hovered ? step : -step));
-            return;
-        }
-    }
-}
-
 void TreeCanvas::zoomAroundCenter(float factor, const ImVec2& canvasSize) {
     const float oldZoom = targetZoom_;
     targetZoom_ *= factor;
@@ -814,9 +873,9 @@ void TreeCanvas::drawDotGrid(ImDrawList* drawList,
                              const ImVec2& origin,
                              const ImVec2& size,
                              ImU32 dotColor) const {
-    const float step = 24.0f * zoom_;
-    if (step < 11.0f) {
-        return;
+    float step = 24.0f * zoom_;
+    while (step < 16.0f) {
+        step *= 2.0f;
     }
 
     float offsetX = std::fmod(panX_, step);
@@ -831,7 +890,8 @@ void TreeCanvas::drawDotGrid(ImDrawList* drawList,
     const float dotRadius = (zoom_ > 0.8f) ? 1.15f : 0.9f;
     for (float x = origin.x + offsetX; x < origin.x + size.x; x += step) {
         for (float y = origin.y + offsetY; y < origin.y + size.y; y += step) {
-            drawList->AddCircleFilled(ImVec2(x, y), dotRadius, dotColor);
+            drawList->AddRectFilled(
+                ImVec2(x - dotRadius, y - dotRadius), ImVec2(x + dotRadius, y + dotRadius), dotColor);
         }
     }
 }
