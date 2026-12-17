@@ -142,13 +142,25 @@ bool WindowManager::initialize() {
 
     canvas_.syncLayout(tree_.root(), animation_.speed());
     compareCanvas_.syncLayout(shadowBst_.root(), animation_.speed());
+    refreshTreeMetrics();
+    lastInteractionTime_ = glfwGetTime();
     isRunning_ = true;
     return true;
 }
 
 void WindowManager::run() {
     while (!glfwWindowShouldClose(window_) && isRunning_) {
-        glfwPollEvents();
+        if (glfwGetWindowAttrib(window_, GLFW_ICONIFIED)) {
+            glfwWaitEvents();
+            continue;
+        }
+
+        if (needsActiveRedraw()) {
+            glfwPollEvents();
+        } else {
+            glfwWaitEventsTimeout(0.05);
+        }
+
         update();
         renderUI();
         glfwSwapBuffers(window_);
@@ -238,7 +250,14 @@ void WindowManager::renderUI() {
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
-    const float dt = ImGui::GetIO().DeltaTime;
+    const ImGuiIO& io = ImGui::GetIO();
+    if (io.MouseDelta.x != 0.0f || io.MouseDelta.y != 0.0f || io.MouseWheel != 0.0f ||
+        ImGui::IsAnyMouseDown() || ImGui::IsAnyItemActive() ||
+        !io.InputQueueCharacters.empty() || ImGui::IsKeyPressed(ImGuiKey_Space, false)) {
+        lastInteractionTime_ = glfwGetTime();
+    }
+
+    const float dt = io.DeltaTime;
     updateBatchGrowth(dt);
     animation_.update(dt);
     canvas_.updateAnimation(dt);
@@ -335,7 +354,27 @@ void WindowManager::flushPendingBatch() {
     canvas_.centerView(lastCanvasSize_);
 }
 
+void WindowManager::refreshTreeMetrics() noexcept {
+    cachedTreeMetrics_ = tree_.metrics();
+}
+
+bool WindowManager::needsActiveRedraw() const noexcept {
+    if (animation_.isPlaying() || animation_.currentStep() != nullptr ||
+        canvas_.isAnimating() || (compareMode_ && compareCanvas_.isAnimating()) ||
+        toast_.visible || toast_.animT > 0.01f ||
+        pendingBatchIndex_ < pendingBatchKeys_.size()) {
+        return true;
+    }
+    return (glfwGetTime() - lastInteractionTime_) < 0.45;
+}
+
 void WindowManager::syncShadowBst() {
+    refreshTreeMetrics();
+    shadowBstDirty_ = true;
+    if (!compareMode_) {
+        return;
+    }
+
     shadowBst_.clear();
     shadowBst_.setMode(TreeMode::StandardBST);
     if (insertionOrder_.isEmpty() && !tree_.isEmpty()) {
@@ -344,11 +383,11 @@ void WindowManager::syncShadowBst() {
     for (std::size_t i = 0; i < insertionOrder_.size(); ++i) {
         shadowBst_.insert(insertionOrder_[i]);
     }
-    if (compareMode_) {
-        compareCanvas_.syncLayout(shadowBst_.root(), animation_.speed());
-        compareCanvas_.centerView(
-            ImVec2(lastCanvasSize_.x * 0.5f, lastCanvasSize_.y));
-    }
+    shadowBstDirty_ = false;
+    cachedShadowMetrics_ = shadowBst_.metrics();
+    compareCanvas_.syncLayout(shadowBst_.root(), animation_.speed());
+    compareCanvas_.centerView(
+        ImVec2(lastCanvasSize_.x * 0.5f, lastCanvasSize_.y));
 }
 
 void WindowManager::handleKeyboardShortcuts(const ImVec2& canvasSize) {
@@ -445,7 +484,7 @@ void WindowManager::renderTopBar(float width, float height, const ImVec2& pos) {
 
     if (underlineTabs("##ModeTabs", modeLabels, 2, modeTabIdx, colors, fonts_)) {
         if (modeTabIdx == 0) {
-            if (!tree_.metrics().isBalanced) {
+            if (!cachedTreeMetrics_.isBalanced) {
                 openAvlConfirmModal_ = true;
             } else {
                 tree_.setMode(TreeMode::AutoAVL);
@@ -563,6 +602,7 @@ void WindowManager::renderOperationsPanel(float width,
         if (styledButton("Balancear ahora", ButtonVariant::Success, colors, ImVec2(165.0f, 28.0f))) {
             history_.recordState(tree_, "Balancear árbol");
             const OperationResult<bool> res = tree_.balanceManually();
+            refreshTreeMetrics();
             animation_.loadTrace("Balanceo manual O(n)", res.trace, true);
             canvas_.syncLayout(tree_.root(), animation_.speed());
             canvas_.centerView(canvasSize);
@@ -922,7 +962,7 @@ void WindowManager::renderFileTab(const ThemeColors& colors) {
     ImGui::TextUnformatted("Métricas estructurales");
     ImGui::PopStyleColor();
 
-    const TreeMetrics m = tree_.metrics();
+    const TreeMetrics& m = cachedTreeMetrics_;
     ImGui::Text("Hojas: %zu  |  Internos: %zu", m.leafCount, m.internalNodeCount);
     ImGui::Text("Altura real: %d  |  Mínima teórica: %d", m.height, m.minTheoreticalHeight);
     ImGui::Text("Lleno: %s  |  Completo: %s",
@@ -969,8 +1009,8 @@ void WindowManager::renderCanvasZone(float width, float height, const ImVec2& po
                           colors.borderSubtle,
                           2.0f);
 
-        const TreeMetrics bstM = shadowBst_.metrics();
-        const TreeMetrics avlM = tree_.metrics();
+        const TreeMetrics& bstM = cachedShadowMetrics_;
+        const TreeMetrics& avlM = cachedTreeMetrics_;
         if (fonts_.monoSmall != nullptr) {
             ImGui::PushFont(fonts_.monoSmall);
         }
@@ -1134,7 +1174,7 @@ void WindowManager::renderCanvasZone(float width, float height, const ImVec2& po
 
     // HUD Top-Left (solo en vista simple; en vista dividida cada panel tiene su badge)
     if (!compareMode_) {
-        const TreeMetrics metrics = tree_.metrics();
+        const TreeMetrics& metrics = cachedTreeMetrics_;
         if (fonts_.monoSmall != nullptr) {
             ImGui::PushFont(fonts_.monoSmall);
         }
@@ -1327,11 +1367,13 @@ void WindowManager::renderPseudocodeDrawer(float width, float height, const ImVe
     ImGui::Spacing();
 
     ImDrawList* drawList = ImGui::GetWindowDrawList();
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 2.0f));
     for (std::size_t i = 0; i < view.lines.size(); ++i) {
         const bool isActive = (static_cast<int>(i) == view.activeLine);
         const ImVec2 linePos = ImGui::GetCursorScreenPos();
         const float lineH = 26.0f;
-        const float lineW = ImGui::GetContentRegionAvail().x;
+        const float rawW = ImGui::GetContentRegionAvail().x;
+        const float lineW = (rawW > 1.0f) ? rawW : 1.0f;
         if (isActive) {
             drawList->AddRectFilled(linePos,
                                     ImVec2(linePos.x + lineW, linePos.y + lineH),
@@ -1341,13 +1383,15 @@ void WindowManager::renderPseudocodeDrawer(float width, float height, const ImVe
                 linePos, ImVec2(linePos.x + 3.0f, linePos.y + lineH), colors.accentPrimary, 2.0f);
         }
 
-        ImGui::SetCursorScreenPos(ImVec2(linePos.x + 10.0f, linePos.y + 5.0f));
-        ImGui::PushStyleColor(
-            ImGuiCol_Text, isActive ? colors.accentBright : colors.textSecondary);
-        ImGui::TextUnformatted(view.lines[i].c_str());
-        ImGui::PopStyleColor();
-        ImGui::SetCursorScreenPos(ImVec2(linePos.x, linePos.y + lineH + 2.0f));
+        drawList->PushClipRect(
+            linePos, ImVec2(linePos.x + lineW, linePos.y + lineH), true);
+        drawList->AddText(ImVec2(linePos.x + 10.0f, linePos.y + 5.0f),
+                          isActive ? colors.accentBright : colors.textSecondary,
+                          view.lines[i].c_str());
+        drawList->PopClipRect();
+        ImGui::Dummy(ImVec2(lineW, lineH));
     }
+    ImGui::PopStyleVar();
 
     if (fonts_.monoSmall != nullptr) {
         ImGui::PopFont();
@@ -1431,7 +1475,6 @@ void WindowManager::renderPlayerBar(float width, float height, const ImVec2& pos
     ImDrawList* drawList = ImGui::GetWindowDrawList();
 
     if (step != nullptr) {
-        ImGui::SetCursorScreenPos(ImVec2(centerStartX, pos.y + 18.0f));
         if (fonts_.monoSmall != nullptr) {
             ImGui::PushFont(fonts_.monoSmall);
         }
@@ -1606,6 +1649,7 @@ void WindowManager::renderModals(const ImVec2& canvasSize) {
             history_.recordState(tree_, "Balancear y activar AVL");
             const OperationResult<bool> res = tree_.balanceManually();
             tree_.setMode(TreeMode::AutoAVL);
+            refreshTreeMetrics();
             animation_.loadTrace("Balanceo al activar AVL", res.trace, true);
             canvas_.syncLayout(tree_.root(), animation_.speed());
             canvas_.centerView(canvasSize);
@@ -1656,7 +1700,7 @@ void WindowManager::handleInsertInput() {
 
 void WindowManager::handleInsertBatchList(const DynamicArray<int>& keys, const std::string& label) {
     flushPendingBatch();
-    const std::size_t currentCount = tree_.metrics().nodeCount;
+    const std::size_t currentCount = cachedTreeMetrics_.nodeCount;
     if (currentCount + keys.size() > kMaxVisualNodes) {
         setStatus("Se alcanzó el límite visual de 250 nodos para mantener la fluidez del lienzo.",
                   ToastKind::Error);
@@ -1719,7 +1763,7 @@ void WindowManager::handleInsertBatchList(const DynamicArray<int>& keys, const s
 
 void WindowManager::handleInsertOneRandom() {
     flushPendingBatch();
-    if (tree_.metrics().nodeCount >= kMaxVisualNodes) {
+    if (cachedTreeMetrics_.nodeCount >= kMaxVisualNodes) {
         setStatus("Se alcanzó el límite visual de 250 nodos para mantener la fluidez del lienzo.",
                   ToastKind::Error);
         return;
@@ -1956,7 +2000,7 @@ void WindowManager::executeQuickCommand(const std::string& rawCommand) {
         break;
     }
     case QuickCommandKind::ModeAVL:
-        if (!tree_.metrics().isBalanced) {
+        if (!cachedTreeMetrics_.isBalanced) {
             openAvlConfirmModal_ = true;
         } else {
             tree_.setMode(TreeMode::AutoAVL);
@@ -1970,6 +2014,7 @@ void WindowManager::executeQuickCommand(const std::string& rawCommand) {
     case QuickCommandKind::BalanceManual: {
         history_.recordState(tree_, "Balancear árbol");
         const OperationResult<bool> res = tree_.balanceManually();
+        refreshTreeMetrics();
         animation_.loadTrace("Balanceo manual O(n)", res.trace, true);
         canvas_.syncLayout(tree_.root(), animation_.speed());
         canvas_.centerView(lastCanvasSize_);

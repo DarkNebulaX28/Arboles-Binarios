@@ -17,6 +17,7 @@ public:
     void syncLayout(const BinaryNode* root, float speedMultiplier = 1.0f);
     void updateAnimation(float deltaSeconds);
     void triggerRipple(int key, ImU32 color, float duration = 0.58f);
+    bool isAnimating() const noexcept;
 
     void centerView(const ImVec2& canvasSize);
     void zoomIn(const ImVec2& canvasSize);
@@ -43,6 +44,7 @@ public:
 private:
     struct AnimatedNodePos {
         int key = 0;
+        int parentIndex = -1;
         float startX = 0.0f;
         float startY = 0.0f;
         float currentX = 0.0f;
@@ -61,7 +63,6 @@ private:
     };
 
     bool findAnimatedPos(int key, float& outX, float& outY, float& outSpawnT, float& outHoverT) const noexcept;
-    void setNodeHover(int key, bool hovered, float dt) noexcept;
     void zoomAroundCenter(float factor, const ImVec2& canvasSize);
     void drawDotGrid(ImDrawList* drawList,
                      const ImVec2& origin,
