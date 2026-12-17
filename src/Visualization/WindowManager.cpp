@@ -5,12 +5,20 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 
-#include <cstdio>
+#include <iostream>
 
 namespace arboris {
 
-WindowManager::WindowManager(int width, int height, const std::string& title)
-    : width_(width), height_(height), title_(title), window_(nullptr), isRunning_(false) {}
+WindowManager::WindowManager(int width,
+                             int height,
+                             const std::string& title,
+                             ThemeKind initialTheme,
+                             bool debugMode)
+    : width_(width),
+      height_(height),
+      title_(title),
+      theme_(initialTheme),
+      debugMode_(debugMode) {}
 
 WindowManager::~WindowManager() {
     shutdown();
@@ -18,6 +26,9 @@ WindowManager::~WindowManager() {
 
 bool WindowManager::initialize() {
     if (!glfwInit()) {
+        if (debugMode_) {
+            std::cerr << "[debug] Error al inicializar GLFW.\n";
+        }
         return false;
     }
 
@@ -28,6 +39,9 @@ bool WindowManager::initialize() {
 
     window_ = glfwCreateWindow(width_, height_, title_.c_str(), nullptr, nullptr);
     if (window_ == nullptr) {
+        if (debugMode_) {
+            std::cerr << "[debug] Error al crear la ventana GLFW OpenGL 3.2+.\n";
+        }
         glfwTerminate();
         return false;
     }
@@ -39,12 +53,15 @@ bool WindowManager::initialize() {
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    io.IniFilename = nullptr;
 
-    ImGui::StyleColorsDark();
+    loadBestAvailableFont(16.0f);
+    applyImGuiTheme(theme_);
 
     ImGui_ImplGlfw_InitForOpenGL(window_, true);
     ImGui_ImplOpenGL3_Init("#version 150");
 
+    canvas_.syncLayout(tree_.root(), animation_.speed());
     isRunning_ = true;
     return true;
 }
@@ -70,11 +87,21 @@ void WindowManager::shutdown() {
     }
 }
 
+BinarySearchTree& WindowManager::tree() noexcept {
+    return tree_;
+}
+
 void WindowManager::update() {
-    int display_w, display_h;
-    glfwGetFramebufferSize(window_, &display_w, &display_h);
-    glViewport(0, 0, display_w, display_h);
-    glClearColor(0.04f, 0.06f, 0.10f, 1.0f);
+    int displayW = 0;
+    int displayH = 0;
+    glfwGetFramebufferSize(window_, &displayW, &displayH);
+    glViewport(0, 0, displayW, displayH);
+
+    if (theme_ == ThemeKind::Light) {
+        glClearColor(0.95f, 0.96f, 0.98f, 1.0f);
+    } else {
+        glClearColor(0.04f, 0.06f, 0.10f, 1.0f);
+    }
     glClear(GL_COLOR_BUFFER_BIT);
 }
 
@@ -83,52 +110,53 @@ void WindowManager::renderUI() {
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
+    const float dt = ImGui::GetIO().DeltaTime;
+    animation_.update(dt);
+    canvas_.updateAnimation(dt);
+
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
-    ImGui::SetNextWindowPos(viewport->WorkPos);
-    ImGui::SetNextWindowSize(viewport->WorkSize);
-    ImGui::SetNextWindowViewport(viewport->ID);
+    const ImVec2 workPos = viewport->WorkPos;
+    const ImVec2 workSize = viewport->WorkSize;
+    constexpr float kTopBarH = 44.0f;
+    constexpr float kBottomBarH = 92.0f;
+    constexpr float kLeftPanelW = 290.0f;
+    const float middleH = (workSize.y - kTopBarH - kBottomBarH > 100.0f)
+                              ? (workSize.y - kTopBarH - kBottomBarH)
+                              : 100.0f;
 
-    ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-                                    ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
-                                    ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus |
-                                    ImGuiWindowFlags_NoBackground;
+    const ImGuiWindowFlags fixedFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                                        ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse;
 
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-    ImGui::Begin("DockSpace", nullptr, window_flags);
-    ImGui::PopStyleVar();
-
-    ImGuiID dockspace_id = ImGui::GetID("ArborisDockSpace");
-
-    ImGui::DockBuilderRemoveNode(dockspace_id);
-    ImGui::DockBuilderAddNode(dockspace_id, ImGuiDockNodeFlags_DockSpace);
-    ImGui::DockBuilderSetNodeSize(dockspace_id, viewport->WorkSize);
-
-    ImGuiID dock_main_id = dockspace_id;
-    ImGuiID dock_bottom_id = ImGui::DockBuilderSplitNode(dock_main_id, ImGuiDir_Down, 0.15f, nullptr, &dock_main_id);
-    ImGuiID dock_left_id = ImGui::DockBuilderSplitNode(dock_main_id, ImGuiDir_Left, 0.25f, nullptr, &dock_main_id);
-
-    ImGui::DockBuilderDockWindow("Operaciones", dock_left_id);
-    ImGui::DockBuilderDockWindow("Lienzo 2D", dock_main_id);
-    ImGui::DockBuilderDockWindow("Reproductor", dock_bottom_id);
-
-    ImGui::DockBuilderFinish(dockspace_id);
-
+    ImGui::SetNextWindowPos(workPos);
+    ImGui::SetNextWindowSize(ImVec2(workSize.x, kTopBarH));
+    ImGui::Begin("##TopBar", nullptr, fixedFlags | ImGuiWindowFlags_NoScrollbar);
+    ImGui::Text("Arboris — Visualizador Interactivo de Árboles Binarios");
     ImGui::End();
 
-    ImGui::Begin("Operaciones");
+    ImGui::SetNextWindowPos(ImVec2(workPos.x, workPos.y + kTopBarH));
+    ImGui::SetNextWindowSize(ImVec2(kLeftPanelW, middleH));
+    ImGui::Begin("##OperationsPanel", nullptr, fixedFlags);
     ImGui::Text("Panel de Operaciones");
     ImGui::End();
 
-    ImGui::Begin("Lienzo 2D");
-    ImGui::Text("Area de dibujo del arbol (Pan + Zoom)");
+    ImGui::SetNextWindowPos(ImVec2(workPos.x + kLeftPanelW, workPos.y + kTopBarH));
+    ImGui::SetNextWindowSize(ImVec2(workSize.x - kLeftPanelW, middleH));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+    ImGui::Begin("##CanvasPanel", nullptr, fixedFlags | ImGuiWindowFlags_NoScrollbar);
+    ImGui::PopStyleVar();
+    const ImVec2 canvasPos = ImGui::GetCursorScreenPos();
+    const ImVec2 canvasSize = ImGui::GetContentRegionAvail();
+    canvas_.render(tree_, animation_, getThemeColors(theme_), canvasPos, canvasSize);
     ImGui::End();
 
-    ImGui::Begin("Reproductor");
-    ImGui::Text("Controles de animacion paso a paso");
+    ImGui::SetNextWindowPos(ImVec2(workPos.x, workPos.y + kTopBarH + middleH));
+    ImGui::SetNextWindowSize(ImVec2(workSize.x, kBottomBarH));
+    ImGui::Begin("##PlayerBar", nullptr, fixedFlags);
+    ImGui::Text("Reproductor de animaciones paso a paso");
     ImGui::End();
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
-}
+} // namespace arboris
