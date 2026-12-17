@@ -42,8 +42,9 @@ arboris_apply_warnings(arboris_layout)
 add_library(arboris_persistence STATIC
     src/Persistence/FileTreeRepository.cpp
     src/Persistence/AcademicPresets.cpp
+    src/Persistence/SvgExporter.cpp
 )
-target_link_libraries(arboris_persistence PUBLIC arboris_core)
+target_link_libraries(arboris_persistence PUBLIC arboris_core arboris_layout)
 arboris_apply_warnings(arboris_persistence)
 
 if(ARBORIS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/App/main.cpp")

@@ -61,6 +61,8 @@
 		<Unit filename="src/Persistence/FileTreeRepository.cpp" />
 		<Unit filename="src/Persistence/FileTreeRepository.hpp" />
 		<Unit filename="src/Persistence/ITreeRepository.hpp" />
+		<Unit filename="src/Persistence/SvgExporter.cpp" />
+		<Unit filename="src/Persistence/SvgExporter.hpp" />
 		<Unit filename="src/TreeCore/Balancing/AvlBalancer.cpp" />
 		<Unit filename="src/TreeCore/Balancing/AvlBalancer.hpp" />
 		<Unit filename="src/TreeCore/BinarySearchTree/BinarySearchTree.cpp" />

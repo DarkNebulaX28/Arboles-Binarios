@@ -1,9 +1,12 @@
 #include "Persistence/AcademicPresets.hpp"
 #include "Persistence/FileTreeRepository.hpp"
+#include "Persistence/SvgExporter.hpp"
 #include "TreeCore/BinarySearchTree/BinarySearchTree.hpp"
 
 #include <cstdio>
+#include <fstream>
 #include <gtest/gtest.h>
+#include <sstream>
 
 namespace {
 
@@ -68,6 +71,35 @@ TEST(PersistenceTests, AcademicPresetsAndUniqueRandomKeysAreValid) {
             EXPECT_NE(randomKeys[i], randomKeys[j]);
         }
     }
+}
+
+TEST(PersistenceTests, ExportTreeToSvgCreatesValidVectorDocument) {
+    BinarySearchTree emptyTree(TreeMode::AutoAVL);
+    EXPECT_FALSE(arboris::exportTreeToSvg("empty_test.svg", emptyTree).ok);
+
+    BinarySearchTree tree(TreeMode::AutoAVL);
+    const int keys[] = {50, 25, 75};
+    for (int key : keys) {
+        ASSERT_TRUE(tree.insert(key).ok);
+    }
+
+    const std::string svgPath = "arboris_test_export.svg";
+    const OperationResult<bool> exported = arboris::exportTreeToSvg(svgPath, tree, true);
+    ASSERT_TRUE(exported.ok);
+
+    std::ifstream in(svgPath);
+    ASSERT_TRUE(in.is_open());
+    std::ostringstream buffer;
+    buffer << in.rdbuf();
+    in.close();
+    const std::string content = buffer.str();
+
+    EXPECT_NE(content.find("<svg"), std::string::npos);
+    EXPECT_NE(content.find("<path"), std::string::npos);
+    EXPECT_NE(content.find("<circle"), std::string::npos);
+    EXPECT_NE(content.find(">50<"), std::string::npos);
+
+    std::remove(svgPath.c_str());
 }
 
 } // namespace
